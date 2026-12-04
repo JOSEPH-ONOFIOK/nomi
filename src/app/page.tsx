@@ -31,7 +31,7 @@ export default function Home() {
           <div className="lg:pb-2">
             <p className="max-w-lg text-lg text-white/80">{site.description}</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/signal#list" className="fx-btn ink rounded-full bg-magenta px-6 py-3 font-display text-black shadow-[0_0_28px_#ff3df088] transition hover:-translate-y-0.5 hover:shadow-[0_0_40px_#ff3df0]">
+              <Link href="/signal" className="fx-btn ink rounded-full bg-magenta px-6 py-3 font-display text-black shadow-[0_0_28px_#ff3df088] transition hover:-translate-y-0.5 hover:shadow-[0_0_40px_#ff3df0]">
                 Answer the signal
               </Link>
               <a href="#crew" className="fx-btn rounded-full border-[3px] border-cyan/70 bg-black/30 px-6 py-3 font-display text-cyan transition hover:bg-cyan hover:text-black">

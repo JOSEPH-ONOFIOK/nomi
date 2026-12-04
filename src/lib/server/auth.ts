@@ -65,7 +65,7 @@ export function newOAuth(): OAuthState {
 }
 
 // Connect X always comes back to the allowlist section
-export const returnUrl = (origin: string, query: string) => `${origin}/signal?${query}#list`;
+export const returnUrl = (origin: string, query: string) => `${origin}/signal?${query}`;
 
 export function authorizeUrl(o: OAuthState, redirectUri: string) {
   const challenge = createHash("sha256").update(o.verifier).digest("base64url");
