@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import WarpRoadmap from "@/components/WarpRoadmap";
 import CrewScanner from "@/components/CrewScanner";
@@ -46,8 +47,14 @@ export default function Home() {
       <Tear label="CREW SIGNALS DETECTED" />
 
       {/* ============ THE CREW ============ */}
-      <section id="crew" className="relative scroll-mt-20">
-        <div className="mx-auto max-w-6xl px-5 py-20">
+      <section id="crew" className="relative scroll-mt-20 overflow-hidden">
+        {/* the first Nōmi sketch, faint behind the crew */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center lg:justify-start" aria-hidden>
+          <div className="relative aspect-square h-[115%] max-h-[900px] opacity-[0.13] mix-blend-screen lg:-ml-[6%]">
+            <Image src="/art/sketch.jpg" alt="" fill sizes="900px" className="object-contain" style={{ filter: "invert(1) sepia(1) saturate(6) hue-rotate(130deg) brightness(1.1)" }} />
+          </div>
+        </div>
+        <div className="relative mx-auto max-w-6xl px-5 py-20">
           <Reveal>
             <CrewScanner />
           </Reveal>
