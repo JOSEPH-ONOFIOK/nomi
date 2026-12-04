@@ -1,0 +1,69 @@
+// Everything a non-developer may want to change lives here.
+// Names, classes and lore marked PLACEHOLDER are suggestions — swap in the real ones.
+
+export const site = {
+  name: "Nōmi",
+  tagline: "Something out there is calling.",
+  description:
+    "Nōmi is a universe of explorers, lost worlds and strange signals. Join the Explorer List, decode the transmissions and collect what you find.",
+  x: "https://x.com/nomisignals",
+  // The allowlist's pinned post (like, repost, reply). Empty until it's up: steps 2–3 then
+  // fall back to the profile and to "any post tagging us".
+  pinnedPost: "", // e.g. "https://x.com/yourhandle/status/123…"
+};
+
+// Derived from site.x: "@yourhandle", or "" while the X account isn't set
+export const X_HANDLE = (() => {
+  const m = /(?:x|twitter)\.com\/(\w{1,15})/i.exec(site.x);
+  return m ? `@${m[1]}` : "";
+})();
+// Without our X account the tasks have nothing to point at, so the list stays shut (except in local dev)
+export const listOpen = (auth: "x" | "dev" | "off") => auth !== "off" && (!!X_HANDLE || auth === "dev");
+export const PINNED_ID = /\/status(?:es)?\/(\d+)/.exec(site.pinnedPost)?.[1] ?? "";
+
+// The first transmission. The receiver locks when tuned to `frequency`.
+export const transmission = {
+  id: "001",
+  frequency: 404.0, // MHz, nod to the "NOMI 404" sticky note
+  range: [100, 999] as const,
+  // PLACEHOLDER lore
+  lines: [
+    "TRANSMISSION 001 // ORIGIN: UNKNOWN",
+    "...if anyone receives this, we made it past the Veil.",
+    "The other crews went dark three cycles ago.",
+    "We found an old map. The planets on it should not exist.",
+    "We are going to find out who drew it.",
+    "Keep listening.  — N.",
+  ],
+};
+
+export type Nomi = {
+  img: string;
+  name: string;
+  cls: string;
+  line: string;
+  accent: string;
+  spotted: string; // where the explorer was first spotted (journal note)
+};
+
+// PLACEHOLDER names/classes — the art is real, the names are suggestions.
+export const nomis: Nomi[] = [
+  { img: "/art/n-shades.png", name: "Glitch", spotted: "near the old relay tower", cls: "Signal Runner", line: "Sees frequencies nobody else can. Never takes the shades off.", accent: "#b6ff00" },
+  { img: "/art/n-tired.png", name: "Unit 404", spotted: "asleep in the archive, again", cls: "Archivist", line: "Logs every discovery. Tired. Going again anyway.", accent: "#f2d43a" },
+  { img: "/art/n-cyber.png", name: "Vex", spotted: "3km past the tree line", cls: "Scout", line: "Goes first into the dark. Comes back with coordinates.", accent: "#3ef2ff" },
+  { img: "/art/n-nerd.png", name: "Pip", spotted: "arguing with a star chart", cls: "Theorist", line: "Has a theory about the map. Has a theory about everything.", accent: "#ff6b5e" },
+  { img: "/art/n-shift.png", name: "Gus", spotted: "behind the diner counter", cls: "Outpost Crew", line: "Runs the only diner past the Veil. Hears all the rumours.", accent: "#e2302a" },
+];
+
+export const roadmap = [
+  { phase: "01", place: "Base Camp", title: "Establish the identity", items: ["Nōmi universe & lore", "Character classes & traits", "Brand identity", "This website", "The first transmission"], now: true },
+  { phase: "02", place: "The Map Room", title: "Build the experience", items: ["Interactive universe map", "Signal discovery system", "Explorer profiles", "Memory archive", "First playable story"] },
+  { phase: "03", place: "The Gathering", title: "Community & expansion", items: ["Exploration events", "Collaborative discoveries", "New characters & worlds", "Achievements", "Moderated lore contributions"] },
+  { phase: "04", place: "The Vault", title: "Digital collectibles", items: ["Character collectibles", "Verifiable ownership", "An optional layer — never required to explore"] },
+];
+
+export const principles = [
+  { t: "No fake utility.", d: "Everything we introduce has an actual purpose." },
+  { t: "No artificial hype.", d: "We build something worth talking about." },
+  { t: "Technology before speculation.", d: "A working product and real explorers come first." },
+];
