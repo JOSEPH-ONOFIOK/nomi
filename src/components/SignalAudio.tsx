@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 // An original, generative ambient bed built from Web Audio: slow detuned pads
 // through a long reverb, a sub, vinyl crackle, radio hiss and the odd
@@ -37,10 +37,11 @@ function startEngine(): Engine {
   const comp = ctx.createDynamicsCompressor();
   master.connect(comp).connect(ctx.destination);
 
-  // Long dark reverb from a decaying noise impulse.
+  // Dark reverb from a decaying noise impulse.
   const verb = ctx.createConvolver();
-  const irLen = 6 * ctx.sampleRate;
-  verb.buffer = noiseBuffer(ctx, 6, (i) => (Math.random() * 2 - 1) * (1 - i / irLen) ** 3);
+  // 3.5s tail: still long and dark, at about half the CPU of a 6s one.
+  const irLen = 3.5 * ctx.sampleRate;
+  verb.buffer = noiseBuffer(ctx, 3.5, (i) => (Math.random() * 2 - 1) * (1 - i / irLen) ** 2.5);
   const verbOut = ctx.createGain();
   verbOut.gain.value = 0.9;
   verb.connect(verbOut).connect(master);
@@ -170,7 +171,7 @@ function startEngine(): Engine {
 
 const PREF_KEY = "nomi-signal-audio";
 // Any of these counts as the "user gesture" browsers need before audio can start.
-const UNLOCK_EVENTS = ["pointerdown", "keydown", "touchend"] as const;
+const UNLOCK_EVENTS = ["pointerdown", "mousedown", "click", "keydown", "touchend"] as const;
 
 const PREF_EVENT = "nomi-signal-audio-change";
 const subscribePref = (cb: () => void) => {
@@ -196,25 +197,34 @@ function fadeTo(e: Engine, value: number, seconds: number) {
 
 // On by default. Browsers only allow sound after the visitor interacts, so it
 // starts on their first click, tap or key press anywhere (or right away where
-// the browser already allows it). Turning it off is remembered.
+// the browser already allows it). Until then the button says TAP FOR SOUND,
+// and clicking it starts the sound rather than muting it. Turning it off is
+// remembered.
 export default function SignalAudio() {
   const on = useSyncExternalStore(subscribePref, () => localStorage.getItem(PREF_KEY) !== "off", () => true);
+  const [live, setLive] = useState(false); // is the AudioContext actually running?
   const engine = useRef<Engine | null>(null);
   const fadeTimer = useRef<number | undefined>(undefined);
 
+  const makeEngine = () => {
+    // iOS: play even with the silent switch on (Safari 17+).
+    const nav = navigator as Navigator & { audioSession?: { type: string } };
+    if (nav.audioSession) nav.audioSession.type = "playback";
+    const e = startEngine();
+    e.ctx.onstatechange = () => setLive(e.ctx.state === "running");
+    return e;
+  };
+
   useEffect(() => {
     if (localStorage.getItem(PREF_KEY) === "off") return;
-    const e = (engine.current = startEngine());
+    const e = (engine.current = makeEngine());
     fadeTo(e, VOLUME, 3);
     const unlock = () => {
-      if (!document.hidden) void e.ctx.resume();
+      if (!document.hidden && e.ctx.state !== "running") void e.ctx.resume().then(() => e.ctx.state === "running" && removeListeners());
     };
     const removeListeners = () => UNLOCK_EVENTS.forEach((t) => window.removeEventListener(t, unlock, true));
-    e.ctx.onstatechange = () => {
-      if (e.ctx.state === "running") removeListeners();
-    };
-    void e.ctx.resume();
     UNLOCK_EVENTS.forEach((t) => window.addEventListener(t, unlock, true));
+    unlock();
     return () => {
       removeListeners();
       e.stop();
@@ -224,19 +234,28 @@ export default function SignalAudio() {
 
   const toggle = () => {
     clearTimeout(fadeTimer.current);
-    if (!on) {
-      const e = (engine.current ??= startEngine());
+    const e = engine.current;
+    // Waiting on the browser: this click is the go-ahead, so start, don't mute.
+    if (on && e && !live) {
       void e.ctx.resume();
-      fadeTo(e, VOLUME, 3);
+      fadeTo(e, VOLUME, 2);
+      return;
+    }
+    if (!on) {
+      const en = (engine.current ??= makeEngine());
+      void en.ctx.resume();
+      fadeTo(en, VOLUME, 3);
       setPref("on");
     } else {
       setPref("off");
-      const e = engine.current;
       if (!e) return;
       fadeTo(e, 0, 1.2);
       fadeTimer.current = window.setTimeout(() => void e.ctx.suspend(), 1300);
     }
   };
+
+  const waiting = on && !live;
+  const label = !on ? "SIGNAL OFF" : waiting ? "TAP FOR SOUND" : "SIGNAL ON";
 
   // Go quiet while the tab is hidden; pick back up when it returns.
   useEffect(() => {
@@ -254,16 +273,16 @@ export default function SignalAudio() {
       type="button"
       onClick={toggle}
       aria-pressed={on}
-      aria-label={on ? "Mute signal audio" : "Play signal audio"}
-      title={on ? "Mute signal audio" : "Play signal audio"}
-      className={`fx-btn flex h-10 items-center gap-2 rounded-full border-2 px-3 font-mono text-[10px] tracking-[0.2em] transition ${on ? "border-cyan/70 text-cyan shadow-[0_0_14px_#3ef2ff55]" : "border-white/15 text-white/55 hover:text-white"}`}
+      aria-label={on && !waiting ? "Mute signal audio" : "Play signal audio"}
+      title={on && !waiting ? "Mute signal audio" : "Play signal audio"}
+      className={`fx-btn flex h-10 items-center gap-2 rounded-full border-2 px-3 font-mono text-[10px] tracking-[0.2em] transition ${waiting ? "audio-wait border-magenta/70 text-magenta" : on ? "border-cyan/70 text-cyan shadow-[0_0_14px_#3ef2ff55]" : "border-white/15 text-white/55 hover:text-white"}`}
     >
       <span className="flex h-3.5 items-end gap-[2px]" aria-hidden>
         {[0, 1, 2, 3].map((i) => (
-          <span key={i} className={`w-[3px] rounded-sm bg-current ${on ? "audio-bar" : ""}`} style={{ height: on ? undefined : "30%", animationDelay: `${i * -0.27}s` }} />
+          <span key={i} className={`w-[3px] rounded-sm bg-current ${live && on ? "audio-bar" : ""}`} style={{ height: live && on ? undefined : "30%", animationDelay: `${i * -0.27}s` }} />
         ))}
       </span>
-      <span className="hidden sm:inline">{on ? "SIGNAL ON" : "SIGNAL OFF"}</span>
+      <span className={waiting ? "" : "hidden sm:inline"}>{label}</span>
     </button>
   );
 }

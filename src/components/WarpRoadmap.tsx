@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { canvasDpr, isLite } from "@/lib/perf";
 import { roadmap } from "@/lib/site";
 
 const HUES = ["#3ef2ff", "#ff3df0", "#aaff00", "#7b5cff"];
@@ -46,7 +47,7 @@ export default function WarpRoadmap() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     type S = { x: number; y: number; z: number; c: string };
     const COLORS = ["#ffffff", "#ffffff", "#3ef2ff", "#ff3df0", "#aaff00"];
-    const stars: S[] = Array.from({ length: 420 }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random(), c: COLORS[(Math.random() * COLORS.length) | 0] }));
+    const stars: S[] = Array.from({ length: isLite() ? 200 : 360 }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random(), c: COLORS[(Math.random() * COLORS.length) | 0] }));
     let raf = 0;
     let visible = false;
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
@@ -55,7 +56,7 @@ export default function WarpRoadmap() {
     const draw = () => {
       raf = requestAnimationFrame(draw);
       if (!visible) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = canvasDpr(isLite() ? 1 : 1.5);
       const w = c.clientWidth;
       const h = c.clientHeight;
       if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }

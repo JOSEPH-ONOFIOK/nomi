@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
+import { canvasDpr, isLite } from "@/lib/perf";
 
 // A living portal: spinning energy rings, particles spiralling into the rim,
 // and a glimpse of the other side through the middle (parallax on pointer move).
@@ -44,7 +45,7 @@ export default function Portal({ src, alt, focus = "50% 35%" }: { src: string; a
       n.c = COLORS[(Math.random() * COLORS.length) | 0];
       return n;
     };
-    for (let i = 0; i < 170; i++) ps.push(spawn());
+    for (let i = 0, n = isLite() ? 80 : 150; i < n; i++) ps.push(spawn());
 
     let raf = 0;
     let visible = false;
@@ -54,7 +55,7 @@ export default function Portal({ src, alt, focus = "50% 35%" }: { src: string; a
     const draw = () => {
       raf = requestAnimationFrame(draw);
       if (!visible) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = canvasDpr(isLite() ? 1 : 1.5);
       const w = c.clientWidth;
       const h = c.clientHeight;
       if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }

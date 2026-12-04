@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { canvasDpr } from "@/lib/perf";
 import { transmission } from "@/lib/site";
 import { saveMemory, useMemories } from "@/lib/memories";
 
@@ -93,9 +94,16 @@ export default function Transmission() {
     if (!ctx) return;
     let raf = 0;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let visible = true;
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    io.observe(c);
 
     const draw = (t: number) => {
-      const dpr = window.devicePixelRatio || 1;
+      if (!visible) {
+        if (!reduce) raf = requestAnimationFrame(draw);
+        return;
+      }
+      const dpr = canvasDpr(2);
       const w = c.clientWidth;
       const h = c.clientHeight;
       if (c.width !== w * dpr || c.height !== h * dpr) {
@@ -120,20 +128,22 @@ export default function Transmission() {
       // wave
       const mid = h / 2;
       const amp = h * 0.32;
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = clean > 0.95 ? "#aaff00" : "#3ef2ff";
-      ctx.shadowColor = ctx.strokeStyle;
-      ctx.shadowBlur = 10;
+      const col = clean > 0.95 ? "#aaff00" : "#3ef2ff";
       ctx.beginPath();
-      for (let x = 0; x <= w; x += 2) {
+      for (let x = 0; x <= w; x += 3) {
         const p = x / w;
         const carrier = Math.sin(p * Math.PI * 6 + time * 3) * Math.sin(p * Math.PI * 1.5 + time) * clean;
         const jitter = (Math.random() * 2 - 1) * noise * 0.9 + Math.sin(p * 80 + time * 20) * noise * 0.25;
         const y = mid + (carrier + jitter) * amp;
         if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
+      // glow: a wide faint stroke under the line (shadowBlur is far costlier)
+      ctx.strokeStyle = col + "40";
+      ctx.lineWidth = 8;
       ctx.stroke();
-      ctx.shadowBlur = 0;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
 
       if (!reduce) raf = requestAnimationFrame(draw);
     };
@@ -141,9 +151,9 @@ export default function Transmission() {
     if (reduce) {
       // redraw on changes only
       const id = setInterval(() => draw(0), 150);
-      return () => { cancelAnimationFrame(raf); clearInterval(id); };
+      return () => { cancelAnimationFrame(raf); clearInterval(id); io.disconnect(); };
     }
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); io.disconnect(); };
   }, []);
 
   const nudge = (delta: number) => {

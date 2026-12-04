@@ -1,11 +1,55 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { canvasDpr, isLite } from "@/lib/perf";
 
 // Deep space behind every page: three star layers that twinkle and drift at
 // different speeds as you scroll, slow nebula clouds, and the odd shooting star.
 export default function SpaceBackground() {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const pathname = usePathname();
+
+  // Mark low-end devices so CSS can drop the costliest effects.
+  useEffect(() => {
+    if (isLite()) document.documentElement.classList.add("lite");
+  }, []);
+
+  // Glitch bursts: flag <html> briefly every few seconds; CSS plays the burst
+  // only while the flag is set (see .glitch and .veil-g* in globals.css).
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = document.documentElement;
+    const timers: number[] = [];
+    const burst = (attr: string, every: number, length: number, first: number) => {
+      const fire = () => {
+        if (!document.hidden) {
+          root.setAttribute(attr, "");
+          timers.push(window.setTimeout(() => root.removeAttribute(attr), length));
+        }
+      };
+      timers.push(window.setTimeout(() => { fire(); timers.push(window.setInterval(fire, every)); }, first));
+    };
+    burst("data-glitch", 4200, 450, 3600);
+    burst("data-veil", 5500, 580, 6600);
+    return () => {
+      timers.forEach((t) => { clearTimeout(t); clearInterval(t); });
+      root.removeAttribute("data-glitch");
+      root.removeAttribute("data-veil");
+    };
+  }, []);
+
+  // Pause the CSS animations of any section that is off screen. Dozens of
+  // looping glitches, flickers and sweeps otherwise run all the time.
+  useEffect(() => {
+    const els = document.querySelectorAll("main > section, main > footer, main > div, footer");
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.target.toggleAttribute("data-off", !e.isIntersecting)),
+      { rootMargin: "200px 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [pathname]);
 
   useEffect(() => {
     const c = canvas.current;
@@ -17,14 +61,16 @@ export default function SpaceBackground() {
     type Shoot = { x: number; y: number; vx: number; vy: number; life: number };
     let stars: Star[] = [];
     let shoots: Shoot[] = [];
-    let w = 0, h = 0, raf = 0, last = 0, nextShoot = 2000;
+    let lastScroll = -1;
+    let w = 0, h = 0, raf = 0, last = 0, lastDraw = 0, nextShoot = 2000;
+    const lite = isLite();
 
     const resize = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = canvasDpr(lite ? 1 : 1.5);
       w = window.innerWidth; h = window.innerHeight;
       c.width = w * dpr; c.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.round((w * h) / 2600);
+      const n = Math.min(lite ? 180 : 380, Math.round((w * h) / (lite ? 6000 : 3600)));
       stars = Array.from({ length: n }, () => {
         const layer = Math.random() < 0.6 ? 0 : Math.random() < 0.75 ? 1 : 2;
         return { x: Math.random() * w, y: Math.random() * h, r: [0.5, 0.9, 1.5][layer] * (0.7 + Math.random() * 0.6), layer, tw: 0.5 + Math.random() * 2, ph: Math.random() * 6.28, c: TINTS[(Math.random() * TINTS.length) | 0] };
@@ -33,6 +79,11 @@ export default function SpaceBackground() {
 
     const draw = (t: number) => {
       raf = requestAnimationFrame(draw);
+      // Twinkling stars don't need 60fps: draw at ~30, or on scroll.
+      const scrolled = window.scrollY !== lastScroll;
+      if (!scrolled && t - lastDraw < 32) return;
+      lastDraw = t;
+      lastScroll = window.scrollY;
       const dt = Math.min(50, t - last); last = t;
       ctx.clearRect(0, 0, w, h);
       const scroll = window.scrollY;
@@ -42,9 +93,13 @@ export default function SpaceBackground() {
         const a = reduce ? 0.8 : 0.45 + 0.55 * Math.abs(Math.sin(t * 0.001 * s.tw + s.ph));
         ctx.globalAlpha = a * [0.55, 0.8, 1][s.layer];
         ctx.fillStyle = s.c;
-        ctx.beginPath();
-        ctx.arc(s.x, y, s.r, 0, 6.283);
-        ctx.fill();
+        if (s.layer === 2) {
+          ctx.beginPath();
+          ctx.arc(s.x, y, s.r, 0, 6.283);
+          ctx.fill();
+        } else {
+          ctx.fillRect(s.x - s.r, y - s.r, s.r * 2, s.r * 2);
+        }
         if (s.layer === 2 && a > 0.9) { // sparkle cross on the brightest
           ctx.globalAlpha = (a - 0.9) * 6;
           ctx.fillRect(s.x - s.r * 4, y - 0.4, s.r * 8, 0.8);
