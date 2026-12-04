@@ -284,6 +284,27 @@ input[type="range"].dial:focus-visible { outline: 2px dashed #3ef2ff; outline-of
 @keyframes liMeter { from { transform: scaleY(0); } }
 .li-cta { animation: liUp .5s ease-out 2.2s both; }
 
+/* ---------- crew scanner ---------- */
+.crew-in { animation: crewIn .55s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes crewIn {
+  0% { clip-path: inset(48% 0 48% 0); filter: brightness(2.6) saturate(0) blur(4px); transform: scale(1.08); }
+  35% { clip-path: inset(10% 0 22% 0); filter: brightness(1.6) hue-rotate(60deg); }
+  55% { clip-path: inset(0 0 0 0); transform: scale(1) translateX(-6px); }
+  70% { transform: translateX(4px); }
+  100% { filter: none; transform: none; }
+}
+.crew-ghost { background-size: cover; background-position: center; mix-blend-mode: screen; opacity: 0; pointer-events: none; }
+.crew-ghost-a { filter: hue-rotate(-70deg) saturate(3); animation: crewGhostA .6s steps(1) both; }
+.crew-ghost-b { filter: hue-rotate(150deg) saturate(3); animation: crewGhostB .6s steps(1) both; }
+@keyframes crewGhostA { 0% { opacity: .8; clip-path: inset(14% 0 62% 0); transform: translateX(-8%); } 30% { clip-path: inset(58% 0 20% 0); transform: translateX(5%); } 60% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes crewGhostB { 0% { opacity: 0; } 15% { opacity: .8; clip-path: inset(36% 0 44% 0); transform: translateX(7%); } 45% { clip-path: inset(76% 0 6% 0); transform: translateX(-6%); } 70% { opacity: 0; } 100% { opacity: 0; } }
+.crew-progress { width: 100%; transform-origin: left; animation-name: crewProgress; animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes crewProgress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------- signal audio toggle ---------- */
+.audio-bar { height: 100%; transform-origin: bottom; animation: audioBar 1.1s ease-in-out infinite alternate; }
+@keyframes audioBar { 0% { transform: scaleY(.25); } 50% { transform: scaleY(1); } 100% { transform: scaleY(.45); } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal, .pop-in, .glitch-in, .veil-open { opacity: 1; transform: none; clip-path: none; filter: none; }

@@ -1,0 +1,228 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+// An original, generative ambient bed built from Web Audio: slow detuned pads
+// through a long reverb, a sub, vinyl crackle, radio hiss and the odd
+// far-off signal ping. No audio files: everything is synthesised here.
+
+const CHORD_SECONDS = 9;
+const VOLUME = 0.42;
+// Midi notes. Root (sub) first, then the pad voicing.
+const CHORDS: number[][] = [
+  [41, 57, 60, 64, 67], // Fmaj7
+  [40, 55, 59, 62, 66], // Em7(add9-ish)
+  [38, 53, 57, 60, 64], // Dm9
+  [36, 55, 59, 62, 64], // Cmaj9
+];
+const hz = (m: number) => 440 * 2 ** ((m - 69) / 12);
+
+type Engine = { ctx: AudioContext; master: GainNode; stop: () => void };
+
+function noiseBuffer(ctx: AudioContext, seconds: number, fill: (i: number, last: number) => number) {
+  const len = Math.floor(ctx.sampleRate * seconds);
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    let last = 0;
+    for (let i = 0; i < len; i++) last = d[i] = fill(i, last);
+  }
+  return buf;
+}
+
+function startEngine(): Engine {
+  const ctx = new AudioContext();
+  const master = ctx.createGain();
+  master.gain.value = 0;
+  const comp = ctx.createDynamicsCompressor();
+  master.connect(comp).connect(ctx.destination);
+
+  // Long dark reverb from a decaying noise impulse.
+  const verb = ctx.createConvolver();
+  const irLen = 6 * ctx.sampleRate;
+  verb.buffer = noiseBuffer(ctx, 6, (i) => (Math.random() * 2 - 1) * (1 - i / irLen) ** 3);
+  const verbOut = ctx.createGain();
+  verbOut.gain.value = 0.9;
+  verb.connect(verbOut).connect(master);
+
+  // Pad bus: a breathing low-pass, half dry, half into the reverb.
+  const padFilter = ctx.createBiquadFilter();
+  padFilter.type = "lowpass";
+  padFilter.frequency.value = 900;
+  padFilter.Q.value = 0.7;
+  const lfo = ctx.createOscillator();
+  const lfoAmt = ctx.createGain();
+  lfo.frequency.value = 0.05;
+  lfoAmt.gain.value = 450;
+  lfo.connect(lfoAmt).connect(padFilter.frequency);
+  lfo.start();
+  const padDry = ctx.createGain();
+  padDry.gain.value = 0.35;
+  padFilter.connect(padDry).connect(master);
+  padFilter.connect(verb);
+
+  const timers: number[] = [];
+
+  function playChord(notes: number[], at: number) {
+    const end = at + CHORD_SECONDS + 4; // overlap into the next chord
+    const [root, ...pad] = notes;
+    pad.forEach((m, k) => {
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0, at);
+      env.gain.linearRampToValueAtTime(0.05, at + 3);
+      env.gain.setValueAtTime(0.05, end - 4);
+      env.gain.linearRampToValueAtTime(0, end);
+      env.connect(padFilter);
+      for (const detune of [-8, 7]) {
+        const o = ctx.createOscillator();
+        o.type = k % 2 ? "triangle" : "sawtooth";
+        o.frequency.value = hz(m);
+        o.detune.value = detune;
+        o.connect(env);
+        o.start(at);
+        o.stop(end);
+      }
+    });
+    // Sub bass, dry.
+    const sub = ctx.createOscillator();
+    const subEnv = ctx.createGain();
+    sub.type = "sine";
+    sub.frequency.value = hz(root - 12);
+    subEnv.gain.setValueAtTime(0, at);
+    subEnv.gain.linearRampToValueAtTime(0.22, at + 2.5);
+    subEnv.gain.setValueAtTime(0.22, end - 4);
+    subEnv.gain.linearRampToValueAtTime(0, end);
+    sub.connect(subEnv).connect(master);
+    sub.start(at);
+    sub.stop(end);
+  }
+
+  // Schedule chords a little ahead of time, forever.
+  let step = 0;
+  let nextAt = ctx.currentTime + 0.1;
+  const tick = () => {
+    while (nextAt < ctx.currentTime + CHORD_SECONDS) {
+      playChord(CHORDS[step % CHORDS.length], nextAt);
+      nextAt += CHORD_SECONDS;
+      step++;
+    }
+  };
+  tick();
+  timers.push(window.setInterval(tick, 2000));
+
+  // Vinyl crackle: sparse clicks, looped.
+  const crackle = ctx.createBufferSource();
+  crackle.buffer = noiseBuffer(ctx, 5, () => (Math.random() < 0.0004 ? (Math.random() * 2 - 1) * 0.9 : 0));
+  crackle.loop = true;
+  const crackleHp = ctx.createBiquadFilter();
+  crackleHp.type = "highpass";
+  crackleHp.frequency.value = 1200;
+  const crackleGain = ctx.createGain();
+  crackleGain.gain.value = 0.22;
+  crackle.connect(crackleHp).connect(crackleGain).connect(master);
+  crackle.start();
+
+  // Radio hiss: brown-ish noise in a band, slowly drifting in and out.
+  const hiss = ctx.createBufferSource();
+  hiss.buffer = noiseBuffer(ctx, 4, (_, last) => (last + (Math.random() * 2 - 1) * 0.08) * 0.98);
+  hiss.loop = true;
+  const hissBand = ctx.createBiquadFilter();
+  hissBand.type = "bandpass";
+  hissBand.frequency.value = 2400;
+  hissBand.Q.value = 0.6;
+  const hissGain = ctx.createGain();
+  hissGain.gain.value = 0.05;
+  const hissLfo = ctx.createOscillator();
+  const hissLfoAmt = ctx.createGain();
+  hissLfo.frequency.value = 0.08;
+  hissLfoAmt.gain.value = 0.035;
+  hissLfo.connect(hissLfoAmt).connect(hissGain.gain);
+  hiss.connect(hissBand).connect(hissGain).connect(master);
+  hiss.start();
+  hissLfo.start();
+
+  // A far-off signal ping every so often, mostly reverb.
+  const ping = () => {
+    const t = ctx.currentTime + 0.05;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(hz(CHORDS[(step + 3) % CHORDS.length][2] + 24), t);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.06, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+    o.connect(g).connect(verb);
+    o.start(t);
+    o.stop(t + 1.3);
+    timers.push(window.setTimeout(ping, 11000 + Math.random() * 9000));
+  };
+  timers.push(window.setTimeout(ping, 6000));
+
+  return {
+    ctx,
+    master,
+    stop: () => {
+      timers.forEach((t) => (clearInterval(t), clearTimeout(t)));
+      void ctx.close();
+    },
+  };
+}
+
+export default function SignalAudio() {
+  const [on, setOn] = useState(false);
+  const engine = useRef<Engine | null>(null);
+  const fadeTimer = useRef<number | undefined>(undefined);
+
+  const toggle = () => {
+    clearTimeout(fadeTimer.current);
+    if (!on) {
+      const e = (engine.current ??= startEngine());
+      void e.ctx.resume();
+      const g = e.master.gain;
+      g.cancelScheduledValues(e.ctx.currentTime);
+      g.setValueAtTime(g.value, e.ctx.currentTime);
+      g.linearRampToValueAtTime(VOLUME, e.ctx.currentTime + 3);
+      setOn(true);
+    } else {
+      const e = engine.current;
+      setOn(false);
+      if (!e) return;
+      const g = e.master.gain;
+      g.cancelScheduledValues(e.ctx.currentTime);
+      g.setValueAtTime(g.value, e.ctx.currentTime);
+      g.linearRampToValueAtTime(0, e.ctx.currentTime + 1.2);
+      fadeTimer.current = window.setTimeout(() => void e.ctx.suspend(), 1300);
+    }
+  };
+
+  // Go quiet while the tab is hidden; pick back up when it returns.
+  useEffect(() => {
+    const onVis = () => {
+      const e = engine.current;
+      if (!e || !on) return;
+      void (document.hidden ? e.ctx.suspend() : e.ctx.resume());
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [on]);
+
+  useEffect(() => () => engine.current?.stop(), []);
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-pressed={on}
+      aria-label={on ? "Mute signal audio" : "Play signal audio"}
+      title={on ? "Mute signal audio" : "Play signal audio"}
+      className={`fx-btn flex h-10 items-center gap-2 rounded-full border-2 px-3 font-mono text-[10px] tracking-[0.2em] transition ${on ? "border-cyan/70 text-cyan shadow-[0_0_14px_#3ef2ff55]" : "border-white/15 text-white/55 hover:text-white"}`}
+    >
+      <span className="flex h-3.5 items-end gap-[2px]" aria-hidden>
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className={`w-[3px] rounded-sm bg-current ${on ? "audio-bar" : ""}`} style={{ height: on ? undefined : "30%", animationDelay: `${i * -0.27}s` }} />
+        ))}
+      </span>
+      <span className="hidden sm:inline">{on ? "SIGNAL ON" : "SIGNAL OFF"}</span>
+    </button>
+  );
+}

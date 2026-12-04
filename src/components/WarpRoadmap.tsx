@@ -98,7 +98,7 @@ export default function WarpRoadmap() {
   const hue = HUES[active];
 
   return (
-    <div ref={outer} style={{ height: `${(N + 1) * 100}svh` }} className="relative">
+    <div ref={outer} style={{ height: `${N * 55 + 100}svh` }} className="relative">
       <div className="sticky top-0 h-svh overflow-hidden">
         <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden />
 

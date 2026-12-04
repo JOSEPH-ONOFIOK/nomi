@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Scramble from "@/components/Scramble";
+import SignalAudio from "@/components/SignalAudio";
 import { site } from "@/lib/site";
 
 // Shared pieces for every page: nav, footer, glitch text, dividers.
@@ -55,7 +56,10 @@ export function SiteNav() {
             <Scramble href="/#crew" text="THE CREW" className="fx-link hover:text-magenta" />
             <Scramble href="/#route" text="THE ROUTE" className="fx-link hover:text-lime" />
           </div>
-          <XButton />
+          <div className="flex items-center gap-2">
+            <SignalAudio />
+            <XButton />
+          </div>
         </nav>
       </header>
   );
