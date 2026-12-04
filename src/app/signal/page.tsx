@@ -19,57 +19,50 @@ export default function SignalPage() {
       <SiteNav />
       <SessionProvider>
 
-      {/* ============ THE PORTAL ============ */}
-      <section className="relative pt-28 sm:pt-32">
-        <div className="mx-auto grid max-w-6xl items-center gap-6 px-5 pb-10 lg:grid-cols-[1fr_1.05fr]">
-          <div className="relative z-10 order-2 lg:order-1">
-            <Kicker color="text-magenta">
-              <span className="blink mr-2 inline-block h-2 w-2 rounded-full bg-lime align-middle" />
-              INCOMING · {transmission.frequency.toFixed(1)} MHz<span className="hidden sm:inline"> · CH {transmission.id}</span>
-            </Kicker>
-            <h1 className="comic glitch-shake mt-4 text-[2.7rem] leading-[1.02] sm:text-6xl lg:text-[4.4rem]">
-              <Glitch text="Answer the" />
-              <br />
-              <Glitch text="signal." className="text-lime" />
-            </h1>
-            <p className="mt-6 max-w-lg text-lg text-white/75">
-              Something came through the Veil. Put your name on the Explorer List, then unlock the receiver and decode what it says.
-            </p>
-            <ol className="mt-8 grid max-w-md grid-cols-2 gap-3 font-mono text-[11px] tracking-[0.15em]">
-              <li>
-                <a href="#list" className="fx-btn flex items-center gap-3 rounded-xl border-2 border-magenta/40 bg-magenta/5 px-3 py-3 text-magenta transition hover:bg-magenta/15">
-                  <span className="font-display text-xl">01</span> JOIN THE LIST
-                </a>
-              </li>
-              <li>
-                <a href="#receiver" className="fx-btn flex items-center gap-3 rounded-xl border-2 border-cyan/40 bg-cyan/5 px-3 py-3 text-cyan transition hover:bg-cyan/15">
-                  <span className="font-display text-xl">02</span> DECODE
-                </a>
-              </li>
-            </ol>
+      {/* ============ THE PORTAL + THE LIST (all above the fold) ============ */}
+      <section className="relative pt-24 sm:pt-28">
+        <div className="mx-auto max-w-6xl px-5 pb-16">
+          {/* intro: heading on the left, copy + steps on the right */}
+          <div className="relative z-10 grid gap-5 lg:grid-cols-[1fr_1fr] lg:items-end lg:gap-12">
+            <div>
+              <Kicker color="text-magenta">
+                <span className="blink mr-2 inline-block h-2 w-2 rounded-full bg-lime align-middle" />
+                INCOMING · {transmission.frequency.toFixed(1)} MHz<span className="hidden sm:inline"> · CH {transmission.id}</span>
+              </Kicker>
+              <h1 className="comic glitch-shake mt-3 text-[2.4rem] leading-[1.02] sm:text-5xl lg:text-6xl">
+                <Glitch text="Answer the" /> <Glitch text="signal." className="text-lime" />
+              </h1>
+            </div>
+            <div>
+              <p className="max-w-lg text-white/75 sm:text-lg">
+                Something came through the Veil. Put your name on the Explorer List, then unlock the receiver and decode what it says.
+              </p>
+              <ol className="mt-4 grid max-w-md grid-cols-2 gap-3 font-mono text-[11px] tracking-[0.15em]">
+                <li>
+                  <a href="#list" className="fx-btn flex items-center gap-3 rounded-xl border-2 border-magenta/40 bg-magenta/5 px-3 py-2.5 text-magenta transition hover:bg-magenta/15">
+                    <span className="font-display text-xl">01</span> JOIN THE LIST
+                  </a>
+                </li>
+                <li>
+                  <a href="#receiver" className="fx-btn flex items-center gap-3 rounded-xl border-2 border-cyan/40 bg-cyan/5 px-3 py-2.5 text-cyan transition hover:bg-cyan/15">
+                    <span className="font-display text-xl">02</span> DECODE
+                  </a>
+                </li>
+              </ol>
+            </div>
           </div>
-          <div className="relative order-1 mx-auto w-full max-w-[540px] lg:order-2">
-            <Portal src="/art/expedition.png" alt="Through the portal: the crew's world on the other side of the Veil" focus="50% 40%" />
-            <span className="flicker absolute left-[6%] top-[12%] font-mono text-[10px] tracking-[0.25em] text-cyan/70">VEIL-02 ▸ OPEN</span>
-            <span className="absolute bottom-[10%] right-[4%] font-mono text-[10px] tracking-[0.25em] text-magenta/70">SOURCE: UNKNOWN</span>
-          </div>
-        </div>
-      </section>
 
-      <Tear label="EXPLORER LIST" />
-
-      {/* ============ 02 · THE LIST ============ */}
-      <section id="list" className="relative scroll-mt-20">
-        <div className="mx-auto max-w-3xl px-5 py-20">
-          <Reveal className="text-center">
-            <Kicker color="text-magenta">01 // JOIN THE LIST</Kicker>
-            <h2 className="comic mt-3 text-4xl leading-tight sm:text-5xl">
-              <Glitch text="Join the Explorer List." />
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl text-lg text-white/70">Connect your X, lock four signals, then the receiver unlocks.</p>
-          </Reveal>
-          <div className="mt-10">
-            <AllowList />
+          {/* portal beside the list */}
+          <div className="mt-8 grid items-center gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-10">
+            <div className="relative mx-auto w-full max-w-[480px]">
+              <Portal src="/art/expedition.png" alt="Through the portal: the crew's world on the other side of the Veil" focus="50% 40%" />
+              <span className="flicker absolute left-[6%] top-[12%] font-mono text-[10px] tracking-[0.25em] text-cyan/70">VEIL-02 ▸ OPEN</span>
+              <span className="absolute bottom-[10%] right-[4%] font-mono text-[10px] tracking-[0.25em] text-magenta/70">SOURCE: UNKNOWN</span>
+            </div>
+            <div id="list" className="scroll-mt-24">
+              <p className="mb-3 font-mono text-xs tracking-[0.25em] text-magenta">01 // JOIN THE EXPLORER LIST</p>
+              <AllowList />
+            </div>
           </div>
         </div>
       </section>

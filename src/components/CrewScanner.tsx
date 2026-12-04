@@ -36,12 +36,8 @@ export default function CrewScanner() {
 
       {/* ---- the screen ---- */}
       <div className="relative mx-auto w-full max-w-[460px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
-        {/* radar rings behind */}
-        <div className="pointer-events-none absolute -inset-[8%] rounded-full opacity-60" aria-hidden>
-          <div className="spin absolute inset-0 rounded-full" style={{ animationDuration: "6s", background: "conic-gradient(from 0deg, transparent 0 75%, var(--accent) 100%)", WebkitMask: "radial-gradient(circle, transparent 58%, #000 59%, #000 70.5%, transparent 71%)", mask: "radial-gradient(circle, transparent 58%, #000 59%, #000 70.5%, transparent 71%)", transition: "background .4s" }} />
-          <div className="absolute inset-[6%] rounded-full border border-dashed border-white/15" />
-          <div className="absolute inset-[18%] rounded-full border border-white/10" />
-        </div>
+        {/* soft glow in the crew member's colour */}
+        <div className="pointer-events-none absolute -inset-[10%] rounded-full blur-3xl" aria-hidden style={{ background: `radial-gradient(circle, ${n.accent}55, transparent 65%)`}} />
 
         <div className="crew-screen relative aspect-square overflow-hidden rounded-[2rem] bg-black" style={{ boxShadow: `0 0 0 3px #000, 0 0 0 5px ${n.accent}88, 0 0 60px ${n.accent}55` }}>
           <div key={active} className="crew-in absolute inset-0">

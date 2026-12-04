@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { useSession } from "./Session";
 import LockIn from "./LockIn";
+import { XButton } from "./ui";
 import { TASK_ORDER, WALLET, isComplete, type TaskId } from "@/lib/entry";
 import { PINNED_ID, X_HANDLE, listOpen, site } from "@/lib/site";
 
@@ -162,8 +163,8 @@ export default function AllowList() {
           <p className="flicker mt-8 text-center font-mono text-sm tracking-[0.3em] text-white/40">SCANNING…</p>
         ) : !open ? (
           <div className="mt-8 text-center">
-            <p className="font-display text-2xl">The list opens when our X goes live.</p>
-            <p className="mt-2 font-mono text-xs tracking-[0.2em] text-white/40">KEEP LISTENING</p>
+            <p className="font-display text-2xl">Just follow us on X and turn on notis.</p>
+            <XButton className="mt-5" />
           </div>
         ) : !entry ? (
           <div className="mt-8 text-center">
