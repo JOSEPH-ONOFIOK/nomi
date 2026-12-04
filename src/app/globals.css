@@ -317,6 +317,30 @@ input[type="range"].dial:focus-visible { outline: 2px dashed #3ef2ff; outline-of
 @keyframes audioWait { 0%, 100% { box-shadow: 0 0 0 0 #ff3df066; } 50% { box-shadow: 0 0 0 6px #ff3df000, 0 0 18px #ff3df088; } }
 @keyframes audioBar { 0% { transform: scaleY(.25); } 50% { transform: scaleY(1); } 100% { transform: scaleY(.45); } }
 
+/* ---------- /signal decoding intro ---------- */
+/* Auto exit after 2.1s even without JS; .decode-leave (skip, or the JS timer)
+   plays the same exit straight away. */
+.decode-intro { animation: decodeOutAuto .5s cubic-bezier(.7,0,.2,1) 2.1s forwards; }
+.decode-intro.decode-leave { animation: decodeOut .5s cubic-bezier(.7,0,.2,1) forwards; }
+@keyframes decodeOut {
+  0% { clip-path: inset(0 0 0 0); filter: none; }
+  45% { clip-path: inset(49% 0 49% 0); filter: brightness(2.5) saturate(0); }
+  100% { clip-path: inset(50% 0 50% 0); filter: brightness(3); visibility: hidden; }
+}
+@keyframes decodeOutAuto {
+  0% { clip-path: inset(0 0 0 0); filter: none; }
+  45% { clip-path: inset(49% 0 49% 0); filter: brightness(2.5) saturate(0); }
+  100% { clip-path: inset(50% 0 50% 0); filter: brightness(3); visibility: hidden; pointer-events: none; }
+}
+.decode-intro.decode-done { display: none; }
+.decode-fill { background: #3ef2ff; box-shadow: 0 0 14px #3ef2ff; }
+.decode-fill.decode-fill-locked { background: #aaff00; box-shadow: 0 0 14px #aaff00; }
+.decode-line { background: linear-gradient(90deg, transparent, #3ef2ff, #fff, #ff3df0, transparent); box-shadow: 0 0 24px #3ef2ff; opacity: 0; }
+.decode-leave .decode-line { animation: decodeLine .5s ease-out forwards; }
+@keyframes decodeLine { 0% { opacity: 0; } 40% { opacity: 1; transform: translateY(-50%) scaleX(1); } 100% { opacity: 0; transform: translateY(-50%) scaleX(.2); } }
+.decode-stream > div { animation: decodeStream 2.4s linear infinite; }
+@keyframes decodeStream { from { transform: translateX(0); } to { transform: translateX(-30%); } }
+
 /* ---------- performance ---------- */
 /* Sections off screen: pause every looping animation inside them. */
 [data-off] *, [data-off] *::before, [data-off] *::after { animation-play-state: paused !important; }
@@ -329,6 +353,7 @@ input[type="range"].dial:focus-visible { outline: 2px dashed #3ef2ff; outline-of
 .lite .scan-sweep { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
+  .decode-intro { display: none !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal, .pop-in, .glitch-in, .veil-open { opacity: 1; transform: none; clip-path: none; filter: none; }
   .veil-glitch, .veil-bar, .veil-flash { display: none; }

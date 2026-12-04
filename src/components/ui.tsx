@@ -9,13 +9,13 @@ import { site } from "@/lib/site";
 export function XButton({ className = "" }: { className?: string }) {
   if (!site.x) {
     return (
-      <span className={`inline-flex cursor-default items-center gap-2 rounded-full border-2 border-white/15 px-4 py-1.5 font-mono text-xs tracking-widest text-white/40 ${className}`}>
+      <span className={`inline-flex shrink-0 cursor-default items-center gap-2 whitespace-nowrap rounded-full border-2 border-white/15 px-4 py-1.5 font-mono text-xs tracking-widest text-white/40 ${className}`}>
         𝕏 SOON
       </span>
     );
   }
   return (
-    <a href={site.x} target="_blank" rel="noreferrer" className={`fx-btn ink inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 font-bold text-black transition hover:shadow-[0_0_20px_#3ef2ff] ${className}`}>
+    <a href={site.x} target="_blank" rel="noreferrer" className={`fx-btn ink inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-1.5 font-bold text-black sm:gap-2 sm:px-4 transition hover:shadow-[0_0_20px_#3ef2ff] ${className}`}>
       𝕏 Follow
     </a>
   );
@@ -47,7 +47,7 @@ export function SiteNav() {
   return (
       <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:pt-4">
         <nav className="ink mx-auto flex max-w-6xl items-center justify-between rounded-full bg-[#0b0820]/75 py-1.5 pl-1.5 pr-2 backdrop-blur-md">
-          <Link href="/" className="fx-logo flex items-center gap-2">
+          <Link href="/" className="fx-logo flex shrink-0 items-center gap-2">
             <Image src="/art/logo.png" alt="" width={38} height={38} className="rounded-full shadow-[0_0_14px_#aaff0088]" priority />
             <span className="font-display text-lg tracking-wide">NŌMI</span>
           </Link>

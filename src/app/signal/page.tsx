@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AllowList from "@/components/AllowList";
+import DecodeIntro from "@/components/DecodeIntro";
 import Portal from "@/components/Portal";
 import ReceiverGate from "@/components/ReceiverGate";
 import Reveal from "@/components/Reveal";
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 export default function SignalPage() {
   return (
     <main className="overflow-x-clip">
+      <DecodeIntro />
       <SiteNav />
       <SessionProvider>
 
@@ -53,8 +55,8 @@ export default function SignalPage() {
           </div>
 
           {/* portal beside the list */}
-          <div className="mt-8 grid items-center gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-10">
-            <div className="relative mx-auto w-full max-w-[480px]">
+          <div className="mt-6 grid items-center gap-4 sm:mt-8 sm:gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:gap-10">
+            <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[480px]">
               <Portal src="/art/expedition.png" alt="Through the portal: the crew's world on the other side of the Veil" focus="50% 40%" />
               <span className="flicker absolute left-[6%] top-[12%] font-mono text-[10px] tracking-[0.25em] text-cyan/70">VEIL-02 ▸ OPEN</span>
               <span className="absolute bottom-[10%] right-[4%] font-mono text-[10px] tracking-[0.25em] text-magenta/70">SOURCE: UNKNOWN</span>

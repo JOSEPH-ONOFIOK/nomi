@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 // An original, generative ambient bed built from Web Audio: slow detuned pads
 // through a long reverb, a sub, vinyl crackle, radio hiss and the odd
@@ -200,41 +200,42 @@ function fadeTo(e: Engine, value: number, seconds: number) {
 // the browser already allows it). Until then the button says TAP FOR SOUND,
 // and clicking it starts the sound rather than muting it. Turning it off is
 // remembered.
+// One engine for the whole visit. Every page renders its own nav, so the
+// button remounts on navigation; the music must not restart when it does.
+let shared: Engine | null = null;
+let fadeTimer: number | undefined;
+
 export default function SignalAudio() {
   const on = useSyncExternalStore(subscribePref, () => localStorage.getItem(PREF_KEY) !== "off", () => true);
-  const [live, setLive] = useState(false); // is the AudioContext actually running?
-  const engine = useRef<Engine | null>(null);
-  const fadeTimer = useRef<number | undefined>(undefined);
+  // Is the AudioContext actually running? (Already true when arriving from another page.)
+  const [live, setLive] = useState(() => shared?.ctx.state === "running");
 
   const makeEngine = () => {
     // iOS: play even with the silent switch on (Safari 17+).
     const nav = navigator as Navigator & { audioSession?: { type: string } };
     if (nav.audioSession) nav.audioSession.type = "playback";
-    const e = startEngine();
-    e.ctx.onstatechange = () => setLive(e.ctx.state === "running");
-    return e;
+    return startEngine();
   };
 
   useEffect(() => {
+    if (shared) shared.ctx.onstatechange = () => setLive(shared?.ctx.state === "running");
     if (localStorage.getItem(PREF_KEY) === "off") return;
-    const e = (engine.current = makeEngine());
-    fadeTo(e, VOLUME, 3);
+    const fresh = !shared;
+    const e = (shared ??= makeEngine());
+    e.ctx.onstatechange = () => setLive(e.ctx.state === "running");
+    if (fresh) fadeTo(e, VOLUME, 3);
     const unlock = () => {
       if (!document.hidden && e.ctx.state !== "running") void e.ctx.resume().then(() => e.ctx.state === "running" && removeListeners());
     };
     const removeListeners = () => UNLOCK_EVENTS.forEach((t) => window.removeEventListener(t, unlock, true));
     UNLOCK_EVENTS.forEach((t) => window.addEventListener(t, unlock, true));
     unlock();
-    return () => {
-      removeListeners();
-      e.stop();
-      engine.current = null;
-    };
+    return () => removeListeners(); // the engine itself lives on
   }, []);
 
   const toggle = () => {
-    clearTimeout(fadeTimer.current);
-    const e = engine.current;
+    clearTimeout(fadeTimer);
+    const e = shared;
     // Waiting on the browser: this click is the go-ahead, so start, don't mute.
     if (on && e && !live) {
       void e.ctx.resume();
@@ -242,7 +243,8 @@ export default function SignalAudio() {
       return;
     }
     if (!on) {
-      const en = (engine.current ??= makeEngine());
+      const en = (shared ??= makeEngine());
+      en.ctx.onstatechange = () => setLive(en.ctx.state === "running");
       void en.ctx.resume();
       fadeTo(en, VOLUME, 3);
       setPref("on");
@@ -250,7 +252,7 @@ export default function SignalAudio() {
       setPref("off");
       if (!e) return;
       fadeTo(e, 0, 1.2);
-      fadeTimer.current = window.setTimeout(() => void e.ctx.suspend(), 1300);
+      fadeTimer = window.setTimeout(() => void e.ctx.suspend(), 1300);
     }
   };
 
@@ -260,7 +262,7 @@ export default function SignalAudio() {
   // Go quiet while the tab is hidden; pick back up when it returns.
   useEffect(() => {
     const onVis = () => {
-      const e = engine.current;
+      const e = shared;
       if (!e || !on) return;
       void (document.hidden ? e.ctx.suspend() : e.ctx.resume());
     };
@@ -275,14 +277,16 @@ export default function SignalAudio() {
       aria-pressed={on}
       aria-label={on && !waiting ? "Mute signal audio" : "Play signal audio"}
       title={on && !waiting ? "Mute signal audio" : "Play signal audio"}
-      className={`fx-btn flex h-10 items-center gap-2 rounded-full border-2 px-3 font-mono text-[10px] tracking-[0.2em] transition ${waiting ? "audio-wait border-magenta/70 text-magenta" : on ? "border-cyan/70 text-cyan shadow-[0_0_14px_#3ef2ff55]" : "border-white/15 text-white/55 hover:text-white"}`}
+      className={`fx-btn flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-2 px-3 font-mono text-[10px] tracking-[0.2em] transition ${waiting ? "audio-wait border-magenta/70 text-magenta" : on ? "border-cyan/70 text-cyan shadow-[0_0_14px_#3ef2ff55]" : "border-white/15 text-white/55 hover:text-white"}`}
     >
       <span className="flex h-3.5 items-end gap-[2px]" aria-hidden>
         {[0, 1, 2, 3].map((i) => (
           <span key={i} className={`w-[3px] rounded-sm bg-current ${live && on ? "audio-bar" : ""}`} style={{ height: live && on ? undefined : "30%", animationDelay: `${i * -0.27}s` }} />
         ))}
       </span>
-      <span className={waiting ? "" : "hidden sm:inline"}>{label}</span>
+      {/* phones: just "TAP" while waiting, otherwise bars only; full label from sm up */}
+      {waiting && <span className="sm:hidden">TAP</span>}
+      <span className="hidden sm:inline">{label}</span>
     </button>
   );
 }
