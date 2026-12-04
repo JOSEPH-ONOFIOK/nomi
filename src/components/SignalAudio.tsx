@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 // An original, generative ambient bed built from Web Audio: slow detuned pads
 // through a long reverb, a sub, vinyl crackle, radio hiss and the odd
@@ -168,29 +168,72 @@ function startEngine(): Engine {
   };
 }
 
+const PREF_KEY = "nomi-signal-audio";
+// Any of these counts as the "user gesture" browsers need before audio can start.
+const UNLOCK_EVENTS = ["pointerdown", "keydown", "touchend"] as const;
+
+const PREF_EVENT = "nomi-signal-audio-change";
+const subscribePref = (cb: () => void) => {
+  window.addEventListener(PREF_EVENT, cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener(PREF_EVENT, cb);
+    window.removeEventListener("storage", cb);
+  };
+};
+const setPref = (v: "on" | "off") => {
+  localStorage.setItem(PREF_KEY, v);
+  window.dispatchEvent(new Event(PREF_EVENT));
+};
+
+function fadeTo(e: Engine, value: number, seconds: number) {
+  const g = e.master.gain;
+  const now = e.ctx.currentTime;
+  g.cancelScheduledValues(now);
+  g.setValueAtTime(g.value, now);
+  g.linearRampToValueAtTime(value, now + seconds);
+}
+
+// On by default. Browsers only allow sound after the visitor interacts, so it
+// starts on their first click, tap or key press anywhere (or right away where
+// the browser already allows it). Turning it off is remembered.
 export default function SignalAudio() {
-  const [on, setOn] = useState(false);
+  const on = useSyncExternalStore(subscribePref, () => localStorage.getItem(PREF_KEY) !== "off", () => true);
   const engine = useRef<Engine | null>(null);
   const fadeTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    if (localStorage.getItem(PREF_KEY) === "off") return;
+    const e = (engine.current = startEngine());
+    fadeTo(e, VOLUME, 3);
+    const unlock = () => {
+      if (!document.hidden) void e.ctx.resume();
+    };
+    const removeListeners = () => UNLOCK_EVENTS.forEach((t) => window.removeEventListener(t, unlock, true));
+    e.ctx.onstatechange = () => {
+      if (e.ctx.state === "running") removeListeners();
+    };
+    void e.ctx.resume();
+    UNLOCK_EVENTS.forEach((t) => window.addEventListener(t, unlock, true));
+    return () => {
+      removeListeners();
+      e.stop();
+      engine.current = null;
+    };
+  }, []);
 
   const toggle = () => {
     clearTimeout(fadeTimer.current);
     if (!on) {
       const e = (engine.current ??= startEngine());
       void e.ctx.resume();
-      const g = e.master.gain;
-      g.cancelScheduledValues(e.ctx.currentTime);
-      g.setValueAtTime(g.value, e.ctx.currentTime);
-      g.linearRampToValueAtTime(VOLUME, e.ctx.currentTime + 3);
-      setOn(true);
+      fadeTo(e, VOLUME, 3);
+      setPref("on");
     } else {
+      setPref("off");
       const e = engine.current;
-      setOn(false);
       if (!e) return;
-      const g = e.master.gain;
-      g.cancelScheduledValues(e.ctx.currentTime);
-      g.setValueAtTime(g.value, e.ctx.currentTime);
-      g.linearRampToValueAtTime(0, e.ctx.currentTime + 1.2);
+      fadeTo(e, 0, 1.2);
       fadeTimer.current = window.setTimeout(() => void e.ctx.suspend(), 1300);
     }
   };
@@ -205,8 +248,6 @@ export default function SignalAudio() {
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
   }, [on]);
-
-  useEffect(() => () => engine.current?.stop(), []);
 
   return (
     <button
