@@ -9,7 +9,7 @@ export const site = {
   x: "https://x.com/nomisignals",
   // The allowlist's pinned post (like, repost, reply). Empty until it's up: steps 2–3 then
   // fall back to the profile and to "any post tagging us".
-  pinnedPost: "", // e.g. "https://x.com/yourhandle/status/123…"
+  pinnedPost: "https://x.com/nomisignals/status/2129289771709054991",
   // Explorer List size: the first this-many people to finish every task
   // get a numbered spot (#0001, #0002, …). After that the list closes.
   listCap: 1000,
