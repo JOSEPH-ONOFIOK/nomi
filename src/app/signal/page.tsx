@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import AllowList from "@/components/AllowList";
 import DecodeIntro from "@/components/DecodeIntro";
+import Leaderboard from "@/components/Leaderboard";
 import Portal from "@/components/Portal";
 import ReceiverGate from "@/components/ReceiverGate";
 import Reveal from "@/components/Reveal";
-import { SessionProvider } from "@/components/Session";
 import Transmission from "@/components/Transmission";
 import { Glitch, Kicker, SiteFooter, SiteNav, Tear } from "@/components/ui";
 import { site, transmission } from "@/lib/site";
@@ -19,7 +19,6 @@ export default function SignalPage() {
     <main className="overflow-x-clip">
       <DecodeIntro />
       <SiteNav />
-      <SessionProvider>
 
       {/* ============ THE PORTAL + THE LIST (all above the fold) ============ */}
       <section className="relative pt-24 sm:pt-28">
@@ -55,15 +54,18 @@ export default function SignalPage() {
           </div>
 
           {/* portal beside the list */}
-          <div className="mt-6 grid items-center gap-4 sm:mt-8 sm:gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:gap-10">
-            <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[480px]">
+          <div className="mt-6 grid gap-4 sm:mt-8 sm:gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:grid-rows-[auto_1fr] lg:gap-x-10">
+            <div className="relative mx-auto w-full max-w-[300px] self-center sm:max-w-[380px] lg:col-start-1 lg:row-start-1 lg:max-w-[480px]">
               <Portal src="/art/expedition.png" alt="Through the portal: the crew's world on the other side of the Veil" focus="50% 40%" />
               <span className="flicker absolute left-[6%] top-[12%] font-mono text-[10px] tracking-[0.25em] text-cyan/70">VEIL-02 ▸ OPEN</span>
               <span className="absolute bottom-[10%] right-[4%] font-mono text-[10px] tracking-[0.25em] text-magenta/70">SOURCE: UNKNOWN</span>
             </div>
-            <div id="list" className="scroll-mt-24">
+            <div id="list" className="min-w-0 scroll-mt-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
               <p className="mb-3 font-mono text-xs tracking-[0.25em] text-magenta">01 // JOIN THE EXPLORER LIST</p>
               <AllowList />
+            </div>
+            <div className="self-start lg:col-start-1 lg:row-start-2">
+              <Leaderboard />
             </div>
           </div>
         </div>
@@ -97,7 +99,6 @@ export default function SignalPage() {
         </div>
       </section>
 
-      </SessionProvider>
 
       <SiteFooter />
     </main>

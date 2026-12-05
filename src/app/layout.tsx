@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Titan_One, Patrick_Hand, Chakra_Petch, Space_Mono } from "next/font/google";
 import { site } from "@/lib/site";
 import SpaceBackground from "@/components/SpaceBackground";
+import { SessionProvider } from "@/components/Session";
+import StatusDock from "@/components/StatusDock";
 import "./globals.css";
 
 const comic = Titan_One({ variable: "--font-comic", subsets: ["latin", "latin-ext"], weight: "400" });
@@ -22,7 +24,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" data-scroll-behavior="smooth" className={`${comic.variable} ${hand.variable} ${body.variable} ${code.variable} antialiased`}>
       <body>
         <SpaceBackground />
-        {children}
+        {/* Sign-in state for the whole site, so the status badge follows explorers everywhere */}
+        <SessionProvider>
+          {children}
+          <StatusDock />
+        </SessionProvider>
       </body>
     </html>
   );

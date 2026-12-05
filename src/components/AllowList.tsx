@@ -1,15 +1,27 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { useSession } from "./Session";
+import { Children, useEffect, useRef, useState, type ReactElement } from "react";
+import { readInvite, useSession } from "./Session";
+import { canShareFiles, cardNomi, downloadExplorerCard, explorerCardFile } from "@/lib/card";
+import { usePulse } from "@/lib/pulse";
 import LockIn from "./LockIn";
 import { XButton } from "./ui";
-import { TASK_ORDER, WALLET, isComplete, type TaskId } from "@/lib/entry";
-import { PINNED_ID, X_HANDLE, listOpen, site } from "@/lib/site";
+import { APP_STATUS, TASK_ORDER, WALLET, appStatus, isComplete, type PublicEntry, type Spots, type TaskId } from "@/lib/entry";
+import { PINNED_ID, X_HANDLE, listOpen, site, spotLabel } from "@/lib/site";
 
 const US = X_HANDLE.replace("@", "");
-const HUES = ["#3ef2ff", "#ff3df0", "#aaff00", "#7b5cff"];
+// The five tasks as people see them, in TASK_ORDER
+const TASK_INFO = [
+  { short: "FOLLOW", title: `Follow ${X_HANDLE || "our X"}` },
+  { short: "ENGAGE", title: "Like and repost the pinned post" },
+  { short: "TAG", title: "Tag a friend or two on the pinned tweet and drop your comment" },
+  { short: "WALLET", title: "Add your EVM wallet" },
+  { short: "LOCK IN", title: "Post your Explorer card and lock in" },
+];
+
+// One colour per task, in TASK_ORDER
+const HUES = ["#3ef2ff", "#ff3df0", "#aaff00", "#7b5cff", "#f2d43a"];
 
 const openX = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
 const intent = (path: string, params: Record<string, string>) => `https://x.com/intent/${path}?${new URLSearchParams(params)}`;
@@ -27,27 +39,186 @@ const btn = "fx-btn inline-flex items-center gap-2 rounded-full border-2 border-
 const btnHot = "fx-btn ink inline-flex items-center gap-2 rounded-full bg-magenta px-5 py-2 font-display text-black shadow-[0_0_20px_#ff3df066] transition hover:shadow-[0_0_32px_#ff3df0] disabled:opacity-40";
 const field = "min-w-0 flex-1 rounded-xl border-2 border-white/15 bg-black/40 px-3 py-2 font-mono text-sm text-white outline-none placeholder:text-white/30 focus:border-cyan focus:shadow-[0_0_14px_#3ef2ff44] disabled:opacity-50";
 
-// One task, as a channel on the receiver
-function Step({ n, title, done, children }: { n: number; title: string; done: boolean; children: React.ReactNode }) {
+type StepProps = { n: number; short: string; title: string; done: boolean; children: React.ReactNode };
+
+// One task: a channel on the receiver. Only the active one is on screen.
+function Step({ n, title, done, children }: StepProps) {
   const hue = HUES[n - 1];
   return (
-    <div className={`relative overflow-hidden rounded-2xl border-2 p-4 transition sm:p-5 ${done ? "border-lime/60 bg-lime/[.06]" : "border-white/10 bg-[#0b0820]/70"}`}>
-      <div className="flex items-center gap-3">
-        <span
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 font-mono text-sm font-bold ${done ? "pop-in border-lime bg-lime text-black shadow-[0_0_16px_#aaff00]" : ""}`}
-          style={done ? undefined : { borderColor: hue, color: hue, boxShadow: `0 0 12px ${hue}55` }}
-        >
-          {done ? "✓" : `0${n}`}
+    <div>
+      <div className="flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.25em]">
+        <span style={{ color: hue }}>
+          CH 0{n} / 0{TASK_ORDER.length}
         </span>
-        <h3 className="font-display text-lg leading-tight sm:text-xl">{title}</h3>
-        {done && <span className="ml-auto font-mono text-[10px] tracking-[0.25em] text-lime">LOCKED</span>}
+        {done ? <span className="text-lime">● LOCKED</span> : <span className="blink text-white/50">● AWAITING SIGNAL</span>}
       </div>
-      <div className="mt-3 sm:pl-[52px]">{children}</div>
+      <h3 className="mt-2 font-display text-2xl leading-tight sm:text-3xl" style={{ textShadow: `0 0 22px ${hue}55` }}>
+        {title}
+      </h3>
+      <div className="mt-4">{children}</div>
     </div>
   );
 }
 
-// Link input + verify button, for the two post tasks
+// The tasks as a receiver: channel tabs on top, one task in view. Tuning
+// follows the first unfinished task; tapping a tab overrides that until the
+// next task locks, then it moves on to the next unfinished one by itself.
+function Receiver({ children }: { children: ReactElement<StepProps>[] }) {
+  const steps = Children.toArray(children) as ReactElement<StepProps>[];
+  const doneCount = steps.filter((s) => s.props.done).length;
+  const firstOpen = steps.findIndex((s) => !s.props.done);
+  // A tab pick stays until the done count changes
+  const [picked, setPicked] = useState<{ i: number; at: number } | null>(null);
+  const active = picked && picked.at === doneCount ? picked.i : firstOpen === -1 ? (picked?.i ?? steps.length - 1) : firstOpen;
+  const go = (i: number) => setPicked({ i: Math.max(0, Math.min(steps.length - 1, i)), at: doneCount });
+  const cur = steps[active];
+  const hue = HUES[active];
+  const nextOpen = steps.findIndex((s, i) => i > active && !s.props.done);
+
+  // When a task locks and the receiver tunes on by itself, move keyboard and
+  // screen-reader focus to the new task (never on first load: that would scroll)
+  const panel = useRef<HTMLDivElement>(null);
+  const seen = useRef({ doneCount, active });
+  useEffect(() => {
+    const prev = seen.current;
+    seen.current = { doneCount, active };
+    if (doneCount > prev.doneCount && active !== prev.active) panel.current?.focus({ preventScroll: true });
+  }, [doneCount, active]);
+
+  return (
+    <div className="mt-5">
+      {/* channel tabs */}
+      <div role="tablist" aria-label="Explorer List tasks" className="grid gap-1.5 sm:gap-2" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+        {steps.map((s, i) => {
+          const on = i === active;
+          const h = HUES[i];
+          return (
+            <button
+              key={s.props.short}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              aria-label={`Task ${i + 1}: ${s.props.title}${s.props.done ? " (done)" : ""}`}
+              onClick={() => go(i)}
+              className={`relative flex flex-col items-center gap-0.5 rounded-xl border-2 px-1 py-2 font-mono transition ${on ? "-translate-y-0.5 bg-black/50" : "border-white/10 bg-black/20 hover:border-white/25"}`}
+              style={on ? { borderColor: h, boxShadow: `0 0 18px ${h}55, inset 0 0 14px ${h}22` } : undefined}
+            >
+              <span className={`text-base font-bold leading-none sm:text-lg ${s.props.done ? "text-lime" : ""}`} style={!s.props.done ? { color: on ? h : `${h}99` } : undefined}>
+                {s.props.done ? "✓" : `0${i + 1}`}
+              </span>
+              <span className={`hidden text-[9px] tracking-[0.18em] sm:block ${on ? "text-white" : "text-white/40"}`}>{s.props.short}</span>
+              {on && <span className="absolute -bottom-[9px] left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-b-2 border-r-2 bg-[#0b0820]" style={{ borderColor: h }} />}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* the tuned channel */}
+      <div className="relative mt-3 overflow-hidden rounded-2xl border-2 p-4 sm:p-6" style={{ borderColor: `${hue}88`, background: `linear-gradient(180deg, ${hue}12, #0b0820cc 40%)` }}>
+        <div className="scanlines pointer-events-none absolute inset-0 opacity-50" />
+        <div key={active} ref={panel} tabIndex={-1} className="glitch-in relative outline-none" role="tabpanel" aria-label={cur.props.title}>
+          {cur}
+        </div>
+      </div>
+
+      {/* tuning controls */}
+      <div className="mt-3 flex items-center justify-between font-mono text-[11px] tracking-[0.2em]">
+        <button type="button" onClick={() => go(active - 1)} disabled={active === 0} className="fx-link text-white/50 hover:text-white disabled:opacity-25">
+          ← PREV
+        </button>
+        <span className="text-white/35">
+          {doneCount}/{steps.length} LOCKED
+        </span>
+        <button
+          type="button"
+          onClick={() => go(cur.props.done && nextOpen !== -1 ? nextOpen : active + 1)}
+          disabled={active === steps.length - 1}
+          className={`fx-link hover:text-white disabled:opacity-25 ${cur.props.done && nextOpen !== -1 ? "text-lime" : "text-white/50"}`}
+        >
+          {cur.props.done && nextOpen !== -1 ? `NEXT: CH 0${nextOpen + 1} →` : "NEXT →"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// Checks the address as they type, so mistakes show before they hit Save
+function WalletHint({ value }: { value: string }) {
+  const v = value.trim();
+  if (!v) return null;
+  const ok = WALLET.test(v);
+  const msg = ok
+    ? "✓ LOOKS LIKE A VALID EVM ADDRESS"
+    : !v.startsWith("0x")
+      ? "STARTS WITH 0x"
+      : !/^0x[0-9a-fA-F]*$/.test(v)
+        ? "ONLY 0-9 AND A-F AFTER 0x"
+        : `${v.length}/42 CHARACTERS`;
+  return (
+    <p id="wallet-hint" aria-live="polite" className={`mt-2 font-mono text-[10px] tracking-[0.15em] ${ok ? "text-lime" : "text-white/45"}`}>
+      {msg}
+    </p>
+  );
+}
+
+// On phones that can share files: send the card straight into the X app
+function ShareCard({ handle }: { handle: string }) {
+  const [state, setState] = useState<"idle" | "busy" | "shared">("idle");
+  if (!canShareFiles()) return null;
+  return (
+    <button
+      type="button"
+      disabled={state === "busy"}
+      onClick={async () => {
+        setState("busy");
+        const file = await explorerCardFile(handle);
+        try {
+          if (!file) throw new Error("no card");
+          await navigator.share({ files: [file], text: `I answered the signal. Explorer @${handle} reporting in 📡 ${X_HANDLE}` });
+          setState("shared");
+        } catch {
+          setState("idle");
+        }
+      }}
+      className="fx-btn ink inline-flex w-full items-center justify-center gap-2 rounded-full bg-cyan px-5 py-2.5 font-display text-base text-black shadow-[0_0_20px_#3ef2ff66] sm:w-auto"
+    >
+      {state === "busy" ? "Preparing…" : state === "shared" ? "✓ Shared" : "📤 Share card to X"}
+    </button>
+  );
+}
+
+// Step 5's tick box + lock-in button
+function LockInConfirm() {
+  const { task: run } = useSession();
+  const [posted, setPosted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div className="mt-4">
+      <label className="flex cursor-pointer items-start gap-3 text-sm text-white/80">
+        <input type="checkbox" checked={posted} onChange={(e) => setPosted(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-lime" />
+        I posted my Explorer card on X and tagged {X_HANDLE || "you"} in the post.
+      </label>
+      <button
+        type="button"
+        disabled={!posted || busy}
+        onClick={async () => {
+          setBusy(true);
+          setError(null);
+          const r = await run({ task: "post", confirm: true });
+          setBusy(false);
+          if (r.error) setError(r.error);
+        }}
+        className="fx-btn ink mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-lime px-6 py-3 font-display text-lg text-black shadow-[0_0_24px_#aaff0066] transition hover:shadow-[0_0_36px_#aaff00] disabled:opacity-35 disabled:shadow-none sm:w-auto"
+      >
+        {busy ? "Locking in…" : "🔒 Lock me in"}
+      </button>
+      {error && <p className="mt-2 font-mono text-xs text-magenta">⚠ {error}</p>}
+    </div>
+  );
+}
+
+// Link input + verify button, for the reply task
 function LinkProof({ task, disabled }: { task: TaskId; disabled?: boolean }) {
   const { task: run } = useSession();
   const [link, setLink] = useState("");
@@ -98,7 +269,163 @@ function DevConnect() {
   );
 }
 
-// Four signal bars that light up as tasks lock
+const fmt = (n: number) => n.toLocaleString("en-US");
+
+// How many of the numbered spots are gone, plus the mint supply
+function SpotsBar({ spots }: { spots: Spots }) {
+  const full = spots.taken >= spots.cap;
+  const left = spots.cap - spots.taken;
+  const pct = Math.min(100, (spots.taken / spots.cap) * 100);
+  // Urgency: cyan, then amber under 20% left, then pink and flashing under 5%
+  const last = !full && left <= Math.ceil(spots.cap * 0.05);
+  const low = !full && left <= Math.ceil(spots.cap * 0.2);
+  const col = full || last ? "#ff3df0" : low ? "#f2d43a" : "#3ef2ff";
+  return (
+    <div className="mb-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-[10px] tracking-[0.2em] sm:text-[11px]">
+        <span className={full ? "text-magenta" : "text-white/60"}>
+          {full ? (
+            <>ALL {fmt(spots.cap)} SPOTS CLAIMED</>
+          ) : (
+            <>
+              <span className="font-bold" style={{ color: col }}>{fmt(spots.taken)}</span> / {fmt(spots.cap)} SPOTS CLAIMED
+            </>
+          )}
+        </span>
+        <span className="text-white/40">
+          MINT SUPPLY: <span className="text-lime">{site.mintSupply}</span>
+        </span>
+      </div>
+      <div
+        className="mt-2 h-3 overflow-hidden rounded-full border-2 border-black bg-white/[.06] shadow-[0_0_0_1px_#ffffff14]"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={spots.cap}
+        aria-valuenow={spots.taken}
+        aria-label="Explorer List spots claimed"
+      >
+        <div
+          className="h-full rounded-full transition-[width,background] duration-700"
+          style={{
+            width: `${Math.max(pct, spots.taken ? 1.5 : 0)}%`,
+            background: full ? col : `repeating-linear-gradient(90deg, ${col} 0 10px, ${col}aa 10px 12px)`,
+            boxShadow: `0 0 14px ${col}`,
+          }}
+        />
+      </div>
+      {!full && (
+        <p className="mt-1.5 flex flex-wrap items-center justify-end gap-x-2 font-mono text-[10px] tracking-[0.2em] text-white/35">
+          {last && <span className="blink rounded bg-magenta px-1.5 py-0.5 font-bold text-black">LAST {fmt(left)} SPOTS</span>}
+          {low && !last && <span className="font-bold text-[#f2d43a]">FILLING UP ·</span>}
+          <span>
+            {fmt(left)} LEFT · FIRST TO FINISH ALL {TASK_ORDER.length} GET A NUMBER
+          </span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+// Live lock-ins, newest first, scrolling past like a news ticker
+function LockTicker({ recent }: { recent: { handle: string; spot: number; at: number }[] }) {
+  if (!recent.length) return null;
+  const items = recent.map((r) => (
+    <span key={`${r.handle}-${r.spot}`} className="mx-4 inline-flex items-center gap-1.5">
+      <span className="h-1.5 w-1.5 rounded-full bg-lime shadow-[0_0_6px_#aaff00]" />
+      <span className="text-white/80">@{r.handle}</span> locked in <span className="font-bold text-lime">{spotLabel(r.spot)}</span>
+      <span className="text-white/30">· {ago(r.at)}</span>
+    </span>
+  ));
+  return (
+    <div className="mb-5 w-full min-w-0 max-w-full overflow-hidden rounded-lg border border-white/10 bg-black/30 py-1.5 font-mono text-[10px] tracking-[0.12em] text-white/50" aria-label="Latest lock-ins">
+      {/* two copies so the loop is seamless */}
+      <div className="ticker-run inline-flex whitespace-nowrap" style={{ animationDuration: `${Math.max(14, recent.length * 5)}s` }}>
+        <span>{items}</span>
+        <span aria-hidden>{items}</span>
+      </div>
+    </div>
+  );
+}
+
+const ago = (t: number) => {
+  const m = Math.round((Date.now() - t) / 60000);
+  return m < 1 ? "just now" : m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
+};
+
+// What the five tasks are, shown before someone connects
+function StepsPreview() {
+  return (
+    <ol className="mx-auto mt-6 grid max-w-md gap-1.5 text-left">
+      {TASK_INFO.map((t, i) => (
+        <li key={t.short} className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/25 px-3 py-2">
+          <span className="font-mono text-sm font-bold" style={{ color: HUES[i] }}>0{i + 1}</span>
+          <span className="text-sm text-white/75">{t.title}</span>
+          <span className="ml-auto text-xs opacity-50" aria-hidden>🔒</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// Shown to someone who arrived through a friend's invite link
+function InvitedBy() {
+  const ref = readInvite();
+  if (!ref) return null;
+  return (
+    <p className="pop-in mx-auto mb-1 mt-6 max-w-md rounded-xl border-2 border-lime/50 bg-lime/[.07] px-4 py-2 text-center text-sm" style={{ ["--r" as string]: "0deg" }}>
+      <b className="text-lime">@{ref}</b> invited you to answer the signal. 📡
+    </p>
+  );
+}
+
+// Their invite link, as on Mochi: a friend counts once they connect X and add a wallet
+function InviteLink({ handle, count }: { handle: string; count: number }) {
+  const [copied, setCopied] = useState(false);
+  const link = `${location.origin}/signal?ref=${handle.toLowerCase()}`;
+  const text = `Something out there is calling. I answered the signal, join the ${site.name} Explorer List with me ${X_HANDLE}\n\n${link}`;
+  return (
+    <div className="mt-4 rounded-xl border-2 border-dashed border-cyan/40 bg-cyan/[.04] p-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-mono text-[11px] tracking-[0.2em] text-cyan">YOUR INVITE LINK</p>
+        <p className="font-mono text-[11px] tracking-[0.15em] text-white/60">
+          FRIENDS JOINED: <span className="font-bold text-lime">{count}</span>
+        </p>
+      </div>
+      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+        <code className="min-w-0 flex-1 truncate rounded-xl border-2 border-white/15 bg-black/40 px-3 py-2 font-mono text-xs text-white/80">{link}</code>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={async () => {
+              await navigator.clipboard?.writeText(link).catch(() => {});
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1500);
+            }}
+            className={`${btn} flex-1 justify-center`}
+          >
+            {copied ? "COPIED" : "COPY"}
+          </button>
+          <button type="button" onClick={() => openX(intent("post", { text }))} className={`${btnHot} flex-1 justify-center`}>
+            <XLogo /> Share
+          </button>
+        </div>
+      </div>
+      <p className="mt-2 font-mono text-[10px] leading-relaxed text-white/40">A friend counts once they connect X and add their wallet. Friends on your own connection don&apos;t count.</p>
+    </div>
+  );
+}
+
+// Where their application stands (same wording as the floating badge)
+function StatusBadge({ entry }: { entry: Pick<PublicEntry, "done" | "review"> }) {
+  const st = APP_STATUS[appStatus(entry)];
+  return (
+    <span className="ml-1.5 rounded-md border px-1.5 py-0.5 text-[11px] tracking-[0.15em]" style={{ color: st.color, borderColor: `${st.color}99` }}>
+      {st.label}
+    </span>
+  );
+}
+
+// One signal bar per task, lighting up as tasks lock
 function Meter({ count }: { count: number }) {
   return (
     <div className="flex items-end justify-center gap-2" aria-label={`${count} of ${HUES.length} tasks done`}>
@@ -115,7 +442,13 @@ function Meter({ count }: { count: number }) {
 }
 
 export default function AllowList() {
-  const { ready, auth, entry, notice, connect, disconnect, task, justLocked, clearLocked } = useSession();
+  const session = useSession();
+  const { ready, auth, entry, referrals, notice, connect, disconnect, task, justLocked, clearLocked } = session;
+  const pulse = usePulse();
+  // The pulse is shared and cached for a few seconds, so after someone's own
+  // lock-in their session count can be newer: show whichever is higher
+  const spots = pulse?.spots && session.spots ? (pulse.spots.taken >= session.spots.taken ? pulse.spots : session.spots) : (pulse?.spots ?? session.spots);
+  const [downloaded, setDownloaded] = useState(false);
   const [walletDraft, setWallet] = useState<string | null>(null);
   const [walletError, setWalletError] = useState<string | null>(null);
   const [walletSaved, setWalletSaved] = useState(false);
@@ -126,6 +459,9 @@ export default function AllowList() {
   const count = entry ? TASK_ORDER.filter((t) => entry.done[t]).length : 0;
   const complete = !!entry && isComplete(entry);
   const open = listOpen(auth);
+  const full = !!spots && spots.taken >= spots.cap;
+  // Registered, but the list filled up before they got a numbered spot
+  const pending = !!entry && !entry.spot && full;
 
   const saveWallet = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,7 +471,7 @@ export default function AllowList() {
     }
     setSaving(true);
     const first = !entry?.wallet;
-    const r = await task({ task: "wallet", wallet: wallet.trim() });
+    const r = await task({ task: "wallet", wallet: wallet.trim(), ref: readInvite() ?? undefined });
     setSaving(false);
     setWalletError(r.error ?? null);
     if (!r.error) setWalletSaved(!first);
@@ -146,6 +482,7 @@ export default function AllowList() {
     {justLocked && entry && (
       <LockIn
         handle={entry.handle}
+        spot={entry.spot}
         onDone={() => {
           clearLocked();
           document.getElementById("receiver")?.scrollIntoView({ behavior: "smooth" });
@@ -155,7 +492,9 @@ export default function AllowList() {
     <div className="relative overflow-hidden rounded-[2rem] bg-[#0b0820]/80 p-5 backdrop-blur-md glow-cyan sm:p-8">
       <div className="scanlines pointer-events-none absolute inset-0" />
       <div className="relative">
-        <Meter count={count} />
+        {ready && open && spots && <SpotsBar spots={spots} />}
+        {ready && open && <LockTicker recent={pulse?.recent ?? []} />}
+        {!entry && <Meter count={count} />}
 
         {notice && <p className="pop-in mt-5 rounded-xl border-2 border-cyan/50 bg-cyan/10 px-4 py-2 text-center font-mono text-sm text-cyan">{notice}</p>}
 
@@ -166,6 +505,12 @@ export default function AllowList() {
             <p className="font-display text-2xl">Follow us on X and turn on notis.</p>
             <XButton className="mt-5" />
           </div>
+        ) : !entry && full ? (
+          <div className="mt-8 text-center">
+            <p className="comic text-3xl text-magenta">The list is full.</p>
+            <p className="mx-auto mt-2 max-w-sm text-white/60">All {fmt(spots!.cap)} Explorer List spots are claimed. Follow us on X and turn on notis for what comes next.</p>
+            <XButton className="mt-5" />
+          </div>
         ) : !entry ? (
           <div className="mt-8 text-center">
             <button onClick={connect} disabled={auth !== "x"} className="fx-btn ink inline-flex items-center gap-3 rounded-full bg-white px-7 py-3 font-display text-xl text-black shadow-[0_0_30px_#3ef2ff66] transition hover:shadow-[0_0_44px_#3ef2ff] disabled:opacity-40">
@@ -173,12 +518,23 @@ export default function AllowList() {
             </button>
             <p className="mt-3 font-mono text-[11px] tracking-[0.15em] text-white/40">WE ONLY READ YOUR PUBLIC HANDLE. WE NEVER POST FOR YOU.</p>
             {auth === "dev" && <DevConnect />}
+            <InvitedBy />
+            <p className="mt-6 font-mono text-[10px] tracking-[0.25em] text-white/40">WHAT YOU&apos;LL DO · ABOUT 3 MINUTES</p>
+            <StepsPreview />
           </div>
         ) : (
           <>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-violet/50 bg-violet/10 px-4 py-2">
               <p className="font-mono text-sm text-white/70">
                 EXPLORER <span className="font-display text-lg text-white">@{entry.handle}</span>
+                {entry.spot ? (
+                  <>
+                    <span className="ml-2 rounded-md bg-lime px-1.5 py-0.5 font-bold text-black">{spotLabel(entry.spot)}</span>
+                    <StatusBadge entry={entry} />
+                  </>
+                ) : pending ? (
+                  <span className="ml-2 rounded-md border border-magenta/60 px-1.5 py-0.5 text-[11px] tracking-[0.2em] text-magenta">PENDING</span>
+                ) : null}
               </p>
               <button onClick={disconnect} className="fx-link font-mono text-xs tracking-[0.15em] text-white/50 hover:text-magenta">
                 DISCONNECT
@@ -186,8 +542,16 @@ export default function AllowList() {
             </div>
             {!X_HANDLE && <p className="mt-3 font-mono text-[11px] text-lime/70">DEV: set site.x in src/lib/site.ts so the follow/tag tasks point at your account.</p>}
 
-            <div className="mt-5 flex flex-col gap-3">
-              <Step n={1} title={`Follow ${X_HANDLE || "our X"}`} done={done("follow")}>
+            {pending ? (
+              <div className="pop-in mt-6 rounded-2xl border-2 border-magenta/60 bg-magenta/[.07] p-6 text-center">
+                <p className="font-mono text-[11px] tracking-[0.3em] text-magenta">STATUS · PENDING</p>
+                <p className="comic mt-2 text-3xl">All {fmt(spots!.cap)} spots are claimed.</p>
+                <p className="mx-auto mt-2 max-w-sm text-white/60">You&apos;re registered, @{entry.handle}, but the list filled up before you got a number. Keep notis on for what&apos;s next.</p>
+                <XButton className="mt-5" />
+              </div>
+            ) : (
+            <Receiver>
+              <Step n={1} short="FOLLOW" title={`Follow ${X_HANDLE || "our X"}`} done={done("follow")}>
                 <button
                   onClick={() => {
                     if (US) openX(intent("follow", { screen_name: US }));
@@ -199,7 +563,7 @@ export default function AllowList() {
                 </button>
               </Step>
 
-              <Step n={2} title="Like and repost the pinned post" done={done("engage")}>
+              <Step n={2} short="ENGAGE" title="Like and repost the pinned post" done={done("engage")}>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => {
@@ -227,7 +591,7 @@ export default function AllowList() {
                 </div>
               </Step>
 
-              <Step n={3} title="Tag a friend under the pinned post" done={done("tag")}>
+              <Step n={3} short="TAG" title="Tag a friend or two on the pinned tweet and drop your comment" done={done("tag")}>
                 {done("tag") ? (
                   <a href={entry.tagLink} target="_blank" rel="noreferrer" className="fx-link font-mono text-xs text-cyan">
                     see your reply →
@@ -235,7 +599,7 @@ export default function AllowList() {
                 ) : (
                   <>
                     <p className="text-sm text-white/60">
-                      {PINNED_ID ? "Reply under the pinned post and tag at least one friend" : `Post tagging ${X_HANDLE || "us"} and at least one friend`}, then paste your post&apos;s link.
+                      {PINNED_ID ? "Reply under the pinned post and tag at least one friend" : `Post tagging ${X_HANDLE || "us"} and at least one friend`}, then paste your reply&apos;s link.
                     </p>
                     {pinned && (
                       <button onClick={() => openX(pinned)} className={`${btn} mt-3`}>
@@ -247,7 +611,7 @@ export default function AllowList() {
                 )}
               </Step>
 
-              <Step n={4} title="Add your EVM wallet" done={done("wallet")}>
+              <Step n={4} short="WALLET" title="Add your EVM wallet" done={done("wallet")}>
                 <form onSubmit={saveWallet}>
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <input
@@ -259,23 +623,108 @@ export default function AllowList() {
                       placeholder="0x…"
                       spellCheck={false}
                       autoComplete="off"
+                      aria-describedby="wallet-hint"
                       className={field}
                     />
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          const t = (await navigator.clipboard.readText()).trim();
+                          if (t) {
+                            setWallet(t);
+                            setWalletSaved(false);
+                            setWalletError(null);
+                          }
+                        } catch {
+                          setWalletError("Couldn't read your clipboard. Long-press the box and paste instead.");
+                        }
+                      }}
+                      className={btn}
+                    >
+                      ⎘ PASTE
+                    </button>
                     <button type="submit" disabled={saving || wallet.trim() === entry.wallet} className={btnHot}>
                       {saving ? "Saving…" : entry.wallet ? "Update" : "Save"}
                     </button>
                   </div>
+                  <WalletHint value={wallet} />
                   {walletError && <p className="mt-2 font-mono text-xs text-magenta">⚠ {walletError}</p>}
                   {walletSaved && <p className="pop-in mt-2 font-mono text-xs text-lime">WALLET UPDATED.</p>}
                 </form>
               </Step>
-            </div>
 
-            {complete && (
+              <Step n={5} short="LOCK IN" title="Post your Explorer card and lock in" done={done("post")}>
+                {done("post") ? (
+                  <>
+                  <div className="rounded-xl border-2 border-lime/60 bg-lime/[.07] p-4">
+                    <p className="font-display text-xl text-lime">🔒 You&apos;re locked in.</p>
+                    <p className="mt-1 text-sm text-white/60">Your post is on record. The team reviews every Explorer card post before approving spots.</p>
+                  </div>
+                  <InviteLink handle={entry.handle} count={referrals} />
+                  </>
+                ) : TASK_ORDER.some((t) => t !== "post" && !done(t)) ? (
+                  <p className="rounded-xl border-2 border-dashed border-white/15 p-4 text-sm text-white/55">
+                    🔒 This is the final step. Finish steps 1 to 4 first, then post your card here to lock in your spot.
+                  </p>
+                ) : (
+                  <>
+                    <p className="rounded-xl border-2 border-cyan/40 bg-cyan/[.06] px-3 py-2 text-sm text-white/80">
+                      <b className="text-cyan">🔒 Final step.</b> Locking in claims your numbered spot on the Explorer List. It can&apos;t be undone.
+                    </p>
+                    <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm text-white/65">
+                      <li>
+                        Download your Explorer card. Your signal partner is <b style={{ color: cardNomi(entry.handle).accent }}>{cardNomi(entry.handle).name}</b>.
+                      </li>
+                      <li>
+                        Post it on X and <b className="text-white">tag {X_HANDLE || "us"}</b> in the post.
+                      </li>
+                      <li>Come back here and lock in.</li>
+                    </ol>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <ShareCard handle={entry.handle} />
+                      <button
+                        type="button"
+                        onClick={async () => setDownloaded(await downloadExplorerCard(entry.handle))}
+                        className={`${btn} ${downloaded ? "border-lime! text-lime!" : ""}`}
+                      >
+                        ⇩ {downloaded ? "DOWNLOADED" : "DOWNLOAD CARD"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openX(intent("post", { text: `I answered the signal. Explorer @${entry.handle} reporting in 📡 ${X_HANDLE}` }))}
+                        className={btnHot}
+                      >
+                        <XLogo /> Post on X
+                      </button>
+                    </div>
+                    <InviteLink handle={entry.handle} count={referrals} />
+                    <p className="mt-4 rounded-xl border-2 border-[#f2d43a]/60 bg-[#f2d43a]/[.07] px-3 py-2 text-sm text-[#f2d43a]">
+                      👁 <b>We&apos;re watching.</b> Lock in without posting your card and tagging {X_HANDLE || "us"}, and your spot is gone.
+                    </p>
+                    <LockInConfirm />
+                  </>
+                )}
+              </Step>
+            </Receiver>
+            )}
+
+            {complete && (entry.spot || !spots) && (
               <div className="pop-in mt-6 flex flex-col items-center gap-3 rounded-2xl border-2 border-lime bg-lime/10 p-6 text-center shadow-[0_0_40px_#aaff0044]">
                 <Image src="/art/logo.png" alt="" width={56} height={56} className="rounded-full border-[3px] border-black shadow-[0_0_20px_#aaff00]" />
-                <p className="comic text-3xl">You&apos;re on the list, @{entry.handle}.</p>
-                <p className="font-mono text-xs tracking-[0.15em] text-white/60">ALL FOUR SIGNALS LOCKED. THE RECEIVER IS UNLOCKED.</p>
+                {entry.spot && (
+                  <>
+                    <p className="font-mono text-[11px] tracking-[0.3em] text-lime">EXPLORER LIST · SPOT</p>
+                    <p className="comic text-6xl leading-none text-lime sm:text-7xl" style={{ textShadow: "0 0 24px #aaff0088" }}>{spotLabel(entry.spot)}</p>
+                  </>
+                )}
+                <p className="comic text-2xl">You&apos;re on the list, @{entry.handle}.</p>
+                <p className="font-mono text-xs tracking-[0.15em] text-white/60">
+                  {entry.spot ? `SPOT ${fmt(entry.spot)} OF ${fmt(spots?.cap ?? site.listCap)}.` : "ALL SIGNALS LOCKED."} THE RECEIVER IS UNLOCKED.
+                </p>
+                <p className="rounded-full border px-3 py-1 font-mono text-[11px] tracking-[0.2em]" style={{ color: APP_STATUS[appStatus(entry)].color, borderColor: APP_STATUS[appStatus(entry)].color }}>
+                  APPLICATION · {APP_STATUS[appStatus(entry)].label}
+                </p>
                 <a href="#receiver" className={`${btnHot} mt-1`}>
                   Now decode the signal ↓
                 </a>

@@ -1,6 +1,6 @@
 // One allowlist sign-up and its tasks. Shared by the API routes and the UI.
 
-export type TaskId = "follow" | "engage" | "tag" | "wallet";
+export type TaskId = "follow" | "engage" | "tag" | "wallet" | "post";
 
 export type Entry = {
   handle: string;
@@ -10,30 +10,75 @@ export type Entry = {
   // When each task was completed
   done: Partial<Record<TaskId, number>>;
   wallet?: string;
-  // Verified post links
+  // Verified post links: the tag reply (step 3) and their Explorer card post (step 5)
   tagLink?: string;
+  postLink?: string;
+  // Links accepted while site.checkPostLinks was off: worth a look before approving
+  unchecked?: "tag"[];
   // Like and repost are tracked separately; "engage" completes when both are clicked
   liked?: boolean;
   reposted?: boolean;
-  // A hash of the network they added their wallet from
+  // Who invited them (?ref= link), and a hash of the network they added their wallet from
+  referredBy?: string;
   ip?: string;
+  // Their numbered spot on the list (1 = first to finish all tasks), and when
+  spot?: number;
+  spotAt?: number;
+  // Admin review. Unset = not reviewed yet.
+  review?: Review;
+  reviewedAt?: number;
 };
 
-export const TASK_ORDER: TaskId[] = ["follow", "engage", "tag", "wallet"];
+export type Review = "approved" | "rejected";
+
+// Where someone stands, as the admin panel groups them
+export type Stage = "to_review" | "approved" | "rejected" | "in_progress";
+export const stageOf = (e: Pick<Entry, "done" | "review">): Stage =>
+  e.review ?? (isComplete(e) ? "to_review" : "in_progress");
+
+/** Spots claimed so far and the list size, sent to the browser. */
+export type Spots = { taken: number; cap: number };
+
+export const TASK_ORDER: TaskId[] = ["follow", "engage", "tag", "wallet", "post"];
 
 export const isComplete = (e: Pick<Entry, "done">) => TASK_ORDER.every((t) => e.done[t]);
 
+// Where an explorer's application stands, as they see it
+export type AppStatus = "not_done" | "pending" | "found" | "not_approved";
+export const APP_STATUS: Record<AppStatus, { label: string; color: string }> = {
+  not_done: { label: "NOT DONE", color: "#ff3df0" },
+  pending: { label: "PENDING", color: "#3ef2ff" },
+  found: { label: "WE FOUND YOU ✓", color: "#aaff00" },
+  not_approved: { label: "NOT APPROVED", color: "#ff3df0" },
+};
+// listFull: once every spot is taken, anyone without one is PENDING (they can't finish now)
+export function appStatus(e: Pick<Entry, "done" | "review" | "spot">, listFull = false): AppStatus {
+  if (e.review === "approved") return "found";
+  if (e.review === "rejected") return "not_approved";
+  if (listFull && !e.spot) return "pending";
+  return isComplete(e) ? "pending" : "not_done";
+}
+
 // One sign-up as a flat row for the CSV export
-export function signupRow(e: Entry) {
+export function signupRow(e: Entry, referrals = 0) {
   const iso = (t?: number) => (t ? new Date(t).toISOString() : "");
   const complete = isComplete(e);
   return {
+    spot: e.spot ?? "",
     handle: e.handle,
     wallet: e.wallet ?? "",
     complete: complete ? "yes" : "no",
+    status: e.spot ? "on list" : complete ? "pending (list full)" : "in progress",
+    review: e.review ?? (complete ? "to review" : ""),
+    reviewed_at: iso(e.reviewedAt),
+    spot_at: iso(e.spotAt),
     followed: iso(e.done.follow),
     liked_reposted: iso(e.done.engage),
     tag_reply: e.tagLink ?? "",
+    card_post: e.postLink ?? "",
+    links_unchecked: (e.unchecked ?? []).join(" "),
+    referred_by: e.referredBy ?? "",
+    referrals: String(referrals),
     joined_at: iso(e.createdAt),
     completed_at: complete ? iso(Math.max(...Object.values(e.done).map(Number))) : "",
     updated_at: iso(e.updatedAt),

@@ -40,11 +40,24 @@ export default function SpaceBackground() {
   }, []);
 
   // Pause the CSS animations of any section that is off screen. Dozens of
-  // looping glitches, flickers and sweeps otherwise run all the time.
+  // looping glitches, flickers and sweeps otherwise run all the time. This goes
+  // through the Web Animations API rather than an attribute on the section:
+  // this effect can run before React has hydrated the page, and an attribute
+  // React didn't render would be a hydration mismatch.
   useEffect(() => {
     const els = document.querySelectorAll("main > section, main > footer, main > div, footer");
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.target.toggleAttribute("data-off", !e.isIntersecting)),
+      (entries) =>
+        entries.forEach((e) => {
+          for (const a of e.target.getAnimations({ subtree: true })) {
+            if (!(a instanceof CSSAnimation)) continue;
+            if (e.isIntersecting) {
+              if (a.playState === "paused") a.play();
+            } else if (a.playState === "running" && a.effect?.getTiming().iterations === Infinity) {
+              a.pause(); // only endless loops: one-off entrances still finish normally
+            }
+          }
+        }),
       { rootMargin: "200px 0px" },
     );
     els.forEach((el) => io.observe(el));

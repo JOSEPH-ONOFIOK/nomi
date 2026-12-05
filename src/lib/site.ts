@@ -10,7 +10,21 @@ export const site = {
   // The allowlist's pinned post (like, repost, reply). Empty until it's up: steps 2–3 then
   // fall back to the profile and to "any post tagging us".
   pinnedPost: "", // e.g. "https://x.com/yourhandle/status/123…"
+  // Explorer List size: the first this-many people to finish every task
+  // get a numbered spot (#0001, #0002, …). After that the list closes.
+  listCap: 1000,
+  // Shown beside the spots bar. Put a number here once it's decided, e.g. "3,333".
+  mintSupply: "TBA",
+  // Check the reply link people paste in step 3 against X: that the post is theirs,
+  // replies to the pinned post and tags a friend. (Step 5 has no link: people
+  // confirm they posted their card, and the team reviews the posts.)
+  // false = only check the link looks like an X post link, and mark it "unchecked"
+  // in the admin panel so you can review it by hand. Switch back to true later.
+  checkPostLinks: false,
 };
+
+/** "#0042" */
+export const spotLabel = (n: number) => `#${String(n).padStart(4, "0")}`;
 
 // Derived from site.x: "@yourhandle", or "" while the X account isn't set
 export const X_HANDLE = (() => {

@@ -1,20 +1,28 @@
 "use client";
 
-import { transmission } from "./site";
+import { X_HANDLE, nomis, transmission } from "./site";
 
-// Draws the explorer's decoded Transmission 001 as a 1200×675 PNG and downloads it.
-export async function downloadSignalCard(handle: string) {
-  const W = 1200, H = 675;
+const W = 1200, H = 675;
+
+// A 1200×675 canvas with the site's fonts ready
+async function canvas() {
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const ctx = c.getContext("2d")!;
   const css = getComputedStyle(document.documentElement);
   const font = (v: string, fallback: string) => css.getPropertyValue(v).trim() || fallback;
-  const mono = font("--font-code", "monospace");
-  const comic = font("--font-comic", "sans-serif");
   await document.fonts.ready;
+  return { c, ctx, mono: font("--font-code", "monospace"), comic: font("--font-comic", "sans-serif") };
+}
 
-  // space
+async function loadImage(src: string) {
+  const img = new Image();
+  img.src = src;
+  await img.decode().catch(() => {});
+  return img.complete && img.naturalWidth ? img : null;
+}
+
+function drawSpace(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = "#07051a";
   ctx.fillRect(0, 0, W, H);
   const neb = (x: number, y: number, r: number, col: string) => {
@@ -29,6 +37,29 @@ export async function downloadSignalCard(handle: string) {
     ctx.beginPath(); ctx.arc(Math.random() * W, Math.random() * H, Math.random() * 1.4 + 0.3, 0, 6.283); ctx.fill();
   }
   ctx.globalAlpha = 1;
+}
+
+async function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  const logo = await loadImage("/art/logo.png");
+  if (!logo) return;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.clip();
+  ctx.drawImage(logo, x - r, y - r, r * 2, r * 2);
+  ctx.restore();
+}
+
+function save(c: HTMLCanvasElement, name: string) {
+  const a = document.createElement("a");
+  a.href = c.toDataURL("image/png");
+  a.download = name;
+  a.click();
+  return true;
+}
+
+// Draws the explorer's decoded Transmission 001 as a 1200×675 PNG and downloads it.
+export async function downloadSignalCard(handle: string) {
+  const { c, ctx, mono, comic } = await canvas();
+  drawSpace(ctx);
 
   // header
   ctx.fillStyle = "#3ef2ff";
@@ -70,19 +101,89 @@ export async function downloadSignalCard(handle: string) {
   ctx.fillStyle = "#ffffff";
   ctx.font = `400 46px ${comic}`;
   ctx.fillText("Something out there is calling.", 60, H - 52);
-  const logo = new Image();
-  logo.src = "/art/logo.png";
-  await logo.decode().catch(() => {});
-  if (logo.complete && logo.naturalWidth) {
-    ctx.save();
-    ctx.beginPath(); ctx.arc(W - 100, H - 70, 44, 0, 6.283); ctx.clip();
-    ctx.drawImage(logo, W - 144, H - 114, 88, 88);
-    ctx.restore();
-  }
+  await drawLogo(ctx, W - 100, H - 70, 44);
+  return save(c, `nomi-transmission-${transmission.id}-${handle}.png`);
+}
 
-  const a = document.createElement("a");
-  a.href = c.toDataURL("image/png");
-  a.download = `nomi-transmission-${transmission.id}-${handle}.png`;
-  a.click();
-  return true;
+/** The crew Nōmi on someone's Explorer card: picked from their handle, so always the same one. */
+export function cardNomi(handle: string) {
+  let h = 2166136261;
+  for (const ch of handle.toLowerCase()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return nomis[(h >>> 0) % nomis.length];
+}
+
+// Step 5: the explorer's personal Explorer List card, to post on X.
+async function renderExplorerCard(handle: string) {
+  const { c, ctx, mono, comic } = await canvas();
+  drawSpace(ctx);
+  const n = cardNomi(handle);
+
+  // the crew Nōmi, on a glowing screen
+  const S = 470, sx = 70, sy = (H - S) / 2;
+  const art = await loadImage(n.img);
+  ctx.save();
+  ctx.shadowColor = n.accent; ctx.shadowBlur = 60;
+  ctx.fillStyle = "#000";
+  ctx.beginPath(); ctx.roundRect(sx, sy, S, S, 36); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.clip();
+  if (art) ctx.drawImage(art, sx, sy, S, S);
+  ctx.globalAlpha = 0.18; ctx.fillStyle = "#000"; // scanlines
+  for (let y = sy; y < sy + S; y += 4) ctx.fillRect(sx, y, S, 2);
+  ctx.restore();
+  ctx.lineWidth = 6; ctx.strokeStyle = n.accent;
+  ctx.beginPath(); ctx.roundRect(sx, sy, S, S, 36); ctx.stroke();
+  ctx.fillStyle = "rgba(0,0,0,.7)";
+  ctx.beginPath(); ctx.roundRect(sx + 20, sy + 20, 190, 36, 18); ctx.fill();
+  ctx.fillStyle = n.accent; ctx.font = `700 18px ${mono}`;
+  ctx.fillText(`CREW · ${n.name.toUpperCase()}`, sx + 36, sy + 45, 160);
+
+  // the text side
+  const tx = 600, tw = W - tx - 60;
+  ctx.fillStyle = "#3ef2ff"; ctx.font = `700 22px ${mono}`;
+  ctx.fillText(`● EXPLORER LIST · ${transmission.frequency.toFixed(1)} MHz`, tx, 150);
+
+  // their handle, as big as fits
+  const name = `@${handle}`;
+  let size = 92;
+  ctx.font = `400 ${size}px ${comic}`;
+  while (ctx.measureText(name).width > tw && size > 40) ctx.font = `400 ${(size -= 4)}px ${comic}`;
+  ctx.lineWidth = 10; ctx.strokeStyle = "#000"; ctx.lineJoin = "round";
+  ctx.strokeText(name, tx, 270);
+  ctx.fillStyle = "#ffffff"; ctx.fillText(name, tx, 270);
+
+  ctx.font = `400 52px ${comic}`;
+  ctx.strokeText("answered the signal.", tx, 345, tw);
+  ctx.fillStyle = "#aaff00"; ctx.fillText("answered the signal.", tx, 345, tw);
+
+  ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.font = `400 24px ${mono}`;
+  ctx.fillText(`Signal partner: ${n.name}, ${n.cls}.`, tx, 410, tw);
+
+  // footer
+  ctx.fillStyle = "#ff3df0"; ctx.font = `700 22px ${mono}`;
+  ctx.fillText(`ORIGIN: PAST THE VEIL · ${X_HANDLE || "NŌMI"}`, tx, H - 150, tw);
+  await drawLogo(ctx, tx + 40, H - 85, 40);
+  ctx.fillStyle = "#ffffff"; ctx.font = `400 34px ${comic}`;
+  ctx.fillText("Nōmi", tx + 96, H - 73);
+  return c;
+}
+
+export async function downloadExplorerCard(handle: string) {
+  return save(await renderExplorerCard(handle), `nomi-explorer-${handle}.png`);
+}
+
+/** The card as a PNG file, for the phone's share sheet. */
+export async function explorerCardFile(handle: string) {
+  const c = await renderExplorerCard(handle);
+  const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/png"));
+  return blob ? new File([blob], `nomi-explorer-${handle}.png`, { type: "image/png" }) : null;
+}
+
+/** Can this browser share an image file straight into another app (e.g. X)? */
+export function canShareFiles() {
+  try {
+    return typeof navigator !== "undefined" && !!navigator.canShare?.({ files: [new File([""], "x.png", { type: "image/png" })] });
+  } catch {
+    return false;
+  }
 }

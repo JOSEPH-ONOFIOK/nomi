@@ -145,6 +145,13 @@ body::after {
 .wiggle { animation: wiggle 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
 .wiggle-fast { animation: wiggle .35s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes wiggle { 25% { transform: rotate(-7deg); } 75% { transform: rotate(6deg); } }
+.board-scroll { scrollbar-width: thin; scrollbar-color: #aaff0088 transparent; mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
+.board-scroll::-webkit-scrollbar { width: 5px; }
+.board-scroll::-webkit-scrollbar-thumb { background: #aaff0088; border-radius: 9px; }
+.ticker-run { animation: ticker linear infinite; }
+.ticker-run:hover { animation-play-state: paused; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker-run { animation: none; } }
 .blink { animation: blink 1.2s steps(2) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 .flicker { animation: flicker 6s infinite steps(1); }
@@ -341,9 +348,12 @@ input[type="range"].dial:focus-visible { outline: 2px dashed #3ef2ff; outline-of
 .decode-stream > div { animation: decodeStream 2.4s linear infinite; }
 @keyframes decodeStream { from { transform: translateX(0); } to { transform: translateX(-30%); } }
 
+/* ---------- floating status badge ---------- */
+.status-pulse { animation: statusPulse 1.8s ease-in-out infinite; }
+@keyframes statusPulse { 50% { opacity: .55; } }
+
 /* ---------- performance ---------- */
-/* Sections off screen: pause every looping animation inside them. */
-[data-off] *, [data-off] *::before, [data-off] *::after { animation-play-state: paused !important; }
+/* (Off-screen sections: SpaceBackground pauses their looping animations.) */
 
 /* Low-end phones (see lib/perf.ts): drop glass blur and the busiest loops. */
 .lite [class*="backdrop-blur"] { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

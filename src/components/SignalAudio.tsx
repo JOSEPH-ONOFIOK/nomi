@@ -203,6 +203,31 @@ function fadeTo(e: Engine, value: number, seconds: number) {
 // One engine for the whole visit. Every page renders its own nav, so the
 // button remounts on navigation; the music must not restart when it does.
 let shared: Engine | null = null;
+
+/**
+ * A short "signal locked" chirp through the music, for when a task locks.
+ * Plays only if the sound is already running: it never starts audio itself.
+ * final = the last task: a brighter three-note rise.
+ */
+export function blip(final = false) {
+  const e = shared;
+  if (!e || e.ctx.state !== "running") return;
+  const t0 = e.ctx.currentTime + 0.02;
+  const notes = final ? [76, 81, 88] : [81, 88];
+  notes.forEach((m, i) => {
+    const t = t0 + i * 0.09;
+    const o = e.ctx.createOscillator();
+    const g = e.ctx.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(hz(m), t);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(final ? 0.16 : 0.11, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (final ? 0.7 : 0.35));
+    o.connect(g).connect(e.master);
+    o.start(t);
+    o.stop(t + 0.8);
+  });
+}
 let fadeTimer: number | undefined;
 
 export default function SignalAudio() {

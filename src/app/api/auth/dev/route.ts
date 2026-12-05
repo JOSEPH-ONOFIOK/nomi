@@ -10,7 +10,8 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const handle = String(body.handle ?? "").trim().replace(/^@/, "");
   if (!HANDLE.test(handle)) return bad("That isn't a valid X handle.");
-  const entry = await enroll(handle);
+  const entry = await enroll(handle).catch((e: Error) => e);
+  if (entry instanceof Error) return bad(entry.message === "list_full" ? "All spots are claimed." : "Couldn't sign in.", 403);
   (await cookies()).set(sessionCookie(entry.handle));
   return Response.json({ entry: toPublic(entry) });
 }

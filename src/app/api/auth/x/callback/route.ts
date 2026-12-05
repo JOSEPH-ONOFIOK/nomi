@@ -26,7 +26,8 @@ export async function GET(req: Request) {
     res.cookies.set(sessionCookie(entry.handle));
     return res;
   } catch (e) {
-    const msg = e instanceof Error && e.message === "handle_taken" ? "handle_taken" : "x_failed";
+    const known = ["handle_taken", "list_full"];
+    const msg = e instanceof Error && known.includes(e.message) ? e.message : "x_failed";
     if (msg === "x_failed") console.error("Connect X failed", e);
     return done(`auth_error=${msg}`);
   }
