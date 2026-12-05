@@ -13,8 +13,8 @@ export const site = {
   // Explorer List size: the first this-many people to finish every task
   // get a numbered spot (#0001, #0002, …). After that the list closes.
   listCap: 1000,
-  // Shown beside the spots bar. Put a number here once it's decided, e.g. "3,333".
-  mintSupply: "TBA",
+  // Shown beside the spots bar. Put the date here once it's set, e.g. "MARCH 14".
+  mintDate: "TBA",
   // Check the reply link people paste in step 3 against X: that the post is theirs,
   // replies to the pinned post and tags a friend. (Step 5 has no link: people
   // confirm they posted their card, and the team reviews the posts.)

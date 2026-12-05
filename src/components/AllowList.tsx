@@ -294,7 +294,7 @@ function SpotsBar({ spots }: { spots: Spots }) {
           )}
         </span>
         <span className="text-white/40">
-          MINT SUPPLY: <span className="text-lime">{site.mintSupply}</span>
+          MINT DATE: <span className="text-lime">{site.mintDate}</span>
         </span>
       </div>
       <div
@@ -357,7 +357,7 @@ const ago = (t: number) => {
 function StepsPreview() {
   return (
     <ol className="mx-auto mt-6 grid max-w-md gap-1.5 text-left">
-      {TASK_INFO.map((t, i) => (
+      {TASK_INFO.slice(0, 2).map((t, i) => (
         <li key={t.short} className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/25 px-3 py-2">
           <span className="font-mono text-sm font-bold" style={{ color: HUES[i] }}>0{i + 1}</span>
           <span className="text-sm text-white/75">{t.title}</span>
@@ -521,7 +521,7 @@ export default function AllowList() {
             <p className="mt-3 font-mono text-[11px] tracking-[0.15em] text-white/40">WE ONLY READ YOUR PUBLIC HANDLE. WE NEVER POST FOR YOU.</p>
             {auth === "dev" && <DevConnect />}
             <InvitedBy />
-            <p className="mt-6 font-mono text-[10px] tracking-[0.25em] text-white/40">WHAT YOU&apos;LL DO · ABOUT 3 MINUTES</p>
+            <p className="mt-6 font-mono text-[10px] tracking-[0.25em] text-white/40">YOUR FIRST STEPS</p>
             <StepsPreview />
           </div>
         ) : (
