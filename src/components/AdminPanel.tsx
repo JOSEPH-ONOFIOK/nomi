@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { TASK_ORDER, isComplete, stageOf, type Spots, type Stage, type TaskId } from "@/lib/entry";
-import { site, spotLabel } from "@/lib/site";
+import { site, spotLabel, waitLabel } from "@/lib/site";
 import type { AdminEntry } from "@/app/api/admin/entries/route";
 import { LuArrowUpRight, LuCheck, LuDownload, LuRefreshCw, LuRotateCcw, LuTriangleAlert, LuX } from "react-icons/lu";
 
@@ -88,7 +88,7 @@ export default function AdminPanel() {
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase().replace(/^@/, "");
     return (data?.entries ?? []).filter(
-      (e) => (filter === "all" || stageOf(e) === filter) && (!q || e.handle.toLowerCase().includes(q) || e.wallet?.toLowerCase().includes(q) || (e.spot && spotLabel(e.spot).includes(q))),
+      (e) => (filter === "all" || stageOf(e) === filter) && (!q || e.handle.toLowerCase().includes(q) || e.wallet?.toLowerCase().includes(q) || (e.spot && spotLabel(e.spot).includes(q)) || (e.wait && waitLabel(e.wait).toLowerCase().includes(q))),
     );
   }, [data, filter, query]);
 
@@ -155,7 +155,7 @@ export default function AdminPanel() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Stat label="Registered" value={fmt(counts.all)} />
         <Stat label="Finished all tasks" value={fmt(counts.all - counts.in_progress)} />
-        <Stat label="Spots claimed" value={spots ? `${fmt(spots.taken)} / ${fmt(spots.cap)}` : "Off"} hint={spots ? `${fmt(spots.cap - spots.taken)} left` : "needs database"} />
+        <Stat label="Spots claimed" value={spots ? `${fmt(spots.taken)} / ${fmt(spots.cap)}` : "Off"} hint={spots ? (spots.taken >= spots.cap && spots.waitCap ? `waitlist ${fmt(spots.waitTaken ?? 0)} / ${fmt(spots.waitCap)}` : `${fmt(spots.cap - spots.taken)} left`) : "needs database"} />
         <Stat label="To review" value={fmt(counts.to_review)} tone="text-cyan" />
         <Stat label="Approved" value={fmt(counts.approved)} tone="text-lime" />
         <Stat label="Rejected" value={fmt(counts.rejected)} tone="text-magenta" />
@@ -235,15 +235,16 @@ function Row({ e, checked, onCheck, onDecide, busy }: { e: AdminEntry; checked: 
       <input type="checkbox" checked={checked} onChange={onCheck} aria-label={`Select @${e.handle}`} className="row-span-2 mt-1 h-4 w-4 accent-cyan md:row-span-1 md:mt-0" />
 
       {/* spot */}
-      <div className="hidden font-display text-lg text-lime md:block">{e.spot ? spotLabel(e.spot) : <span className="font-mono text-xs text-white/25">—</span>}</div>
+      <div className="hidden font-display text-lg text-lime md:block">{e.spot ? spotLabel(e.spot) : e.wait ? <span className="text-base text-[#f2d43a]">{waitLabel(e.wait)}</span> : <span className="font-mono text-xs text-white/25">—</span>}</div>
 
       {/* who */}
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           {e.spot && <span className="font-display text-lime md:hidden">{spotLabel(e.spot)}</span>}
+          {!e.spot && e.wait && <span className="font-display text-[#f2d43a] md:hidden">{waitLabel(e.wait)}</span>}
           <a href={`https://x.com/${e.handle}`} target="_blank" rel="noreferrer" className="truncate font-display text-lg hover:text-cyan">@{e.handle}</a>
           <span className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] tracking-[0.12em] ${STAGE[stage].cls}`}>{STAGE[stage].label.toUpperCase()}</span>
-          {complete && !e.spot && <span className="rounded-md border border-magenta/50 px-1.5 py-0.5 font-mono text-[10px] text-magenta">NO SPOT</span>}
+          {complete && !e.spot && !e.wait && <span className="rounded-md border border-magenta/50 px-1.5 py-0.5 font-mono text-[10px] text-magenta">NO SPOT</span>}
         </div>
         <p className="mt-0.5 font-mono text-[10px] tracking-[0.1em] text-white/35">
           joined {ago(e.createdAt)}

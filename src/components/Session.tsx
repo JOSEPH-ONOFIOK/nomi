@@ -38,7 +38,7 @@ const AUTH_ERRORS: Record<string, string> = {
   cancelled: "You cancelled Connect X. Try again whenever you're ready.",
   expired: "That took too long. Please connect again.",
   handle_taken: "That handle is linked to a different X account.",
-  list_full: "All the Explorer List spots are claimed.",
+  list_full: "The Explorer List and the waitlist are both full.",
   rate_limited: "Too many tries. Wait a few minutes and try again.",
   unavailable: "Connect X isn't switched on yet.",
   x_failed: "X didn't respond properly. Please try again.",

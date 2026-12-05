@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { spotLabel } from "@/lib/site";
+import { spotLabel, waitLabel } from "@/lib/site";
 import { createPortal } from "react-dom";
 
 const HUES = ["#3ef2ff", "#ff3df0", "#aaff00", "#7b5cff"];
@@ -16,7 +16,7 @@ function explorerId(handle: string) {
 
 // The moment the last task locks: the screen glitches, a portal rips open,
 // stars rush past and "LOCKED IN" slams down with their handle and explorer ID.
-export default function LockIn({ handle, spot, onDone }: { handle: string; spot?: number; onDone: () => void }) {
+export default function LockIn({ handle, spot, wait, onDone }: { handle: string; spot?: number; wait?: number; onDone: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const button = useRef<HTMLButtonElement>(null);
 
@@ -116,7 +116,7 @@ export default function LockIn({ handle, spot, onDone }: { handle: string; spot?
           <span className="glitch" data-text="LOCKED IN">LOCKED IN</span>
         </h2>
         <p className="li-handle mt-3 font-display text-2xl text-lime sm:text-3xl" style={{ textShadow: "0 0 18px #aaff0099" }}>@{handle}</p>
-        <p className="li-id mt-2 font-mono text-xs tracking-[0.35em] text-white/60">{spot ? <>EXPLORER {spotLabel(spot)} · ON THE LIST</> : <>EXPLORER ID · {explorerId(handle)} · ON THE LIST</>}</p>
+        <p className="li-id mt-2 font-mono text-xs tracking-[0.35em] text-white/60">{spot ? <>EXPLORER {spotLabel(spot)} · ON THE LIST</> : wait ? <>WAITLIST {waitLabel(wait)} · YOU&apos;RE NEXT IN LINE</> : <>EXPLORER ID · {explorerId(handle)} · ON THE LIST</>}</p>
 
         <div className="mt-5 flex items-end gap-2" aria-hidden>
           {HUES.map((c, i) => (

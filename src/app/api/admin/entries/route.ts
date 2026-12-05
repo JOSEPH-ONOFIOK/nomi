@@ -25,7 +25,7 @@ export async function GET() {
     delete e.xid;
     return { ...e, sameNetwork: ip ? (byNetwork.get(ip) ?? []).filter((h) => h !== e.handle) : [], referrals: refs.get(e.handle.toLowerCase()) ?? 0 };
   });
-  entries.sort((a, b) => (a.spot ?? Infinity) - (b.spot ?? Infinity) || b.createdAt - a.createdAt);
+  entries.sort((a, b) => (a.spot ?? Infinity) - (b.spot ?? Infinity) || (a.wait ?? Infinity) - (b.wait ?? Infinity) || b.createdAt - a.createdAt);
 
   return Response.json({
     entries,

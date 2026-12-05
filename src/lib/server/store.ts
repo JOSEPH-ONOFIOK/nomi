@@ -24,8 +24,8 @@ interface Store {
   // Give this handle the next numbered spot, or its existing one. null once
   // every spot is taken. Atomic: two people finishing together never share a
   // number and the count never passes the cap.
-  claimSpot(handle: string): Promise<number | null>;
-  spotsTaken(): Promise<number>;
+  claimSpot(handle: string, list?: List): Promise<number | null>;
+  spotsTaken(list?: List): Promise<number>;
   // Referrals: +1 for the inviter, their count, and everyone's counts (admin)
   addReferral(inviter: string): Promise<number>;
   referrals(handle: string): Promise<number>;
@@ -39,12 +39,17 @@ interface Store {
   pulse(recent: number, top: number): Promise<PulseData>;
 }
 
-export type PulseData = { taken: number; recent: Lock[]; leaders: { handle: string; count: number }[] };
+export type PulseData = { taken: number; waitTaken: number; recent: Lock[]; leaders: { handle: string; count: number }[] };
 
-export type Lock = { handle: string; spot: number; at: number };
+// "list": the numbered Explorer List. "wait": the waitlist after it fills.
+export type List = "list" | "wait";
+export type Lock = { handle: string; spot: number; at: number; wait?: true };
 const RECENT_MAX = 20;
 
 const CAP = site.listCap;
+const WCAP = site.waitlistCap;
+// Redis counter, per-person key prefix and size of each list
+const LISTS = { list: { counter: "spots", mine: "spot:", cap: CAP }, wait: { counter: "wait", mine: "wait:", cap: WCAP } } as const;
 
 const key = (h: string) => h.toLowerCase();
 
@@ -95,12 +100,14 @@ const upstash: Store = {
     if (n === 1) await redis("EXPIRE", `rl:${k}`, windowSec);
     return n <= max;
   },
-  async claimSpot(handle) {
-    const n = await redis<number>("EVAL", CLAIM_SPOT, 2, "spots", `spot:${key(handle)}`, CAP);
+  async claimSpot(handle, list = "list") {
+    const l = LISTS[list];
+    const n = await redis<number>("EVAL", CLAIM_SPOT, 2, l.counter, `${l.mine}${key(handle)}`, l.cap);
     return n > 0 ? n : null;
   },
-  async spotsTaken() {
-    return Math.min(CAP, Number((await redis<string | null>("GET", "spots")) ?? 0));
+  async spotsTaken(list = "list") {
+    const l = LISTS[list];
+    return Math.min(l.cap, Number((await redis<string | null>("GET", l.counter)) ?? 0));
   },
   async addReferral(inviter) {
     return Number(await redis("ZINCRBY", "refs", 1, key(inviter)));
@@ -129,7 +136,7 @@ const upstash: Store = {
   },
   // One EVAL instead of 3 + one GET per leader: Upstash bills a script as a single command
   async pulse(nRecent, nTop) {
-    const [taken, recent, top, entries] = await redis<[string | null, string[], string[], (string | null)[]]>("EVAL", PULSE, 0, nRecent, nTop);
+    const [taken, recent, top, entries, waitTaken] = await redis<[string | null, string[], string[], (string | null)[], string | null]>("EVAL", PULSE, 0, nRecent, nTop);
     const leaders: PulseData["leaders"] = [];
     for (let i = 0; i < top.length; i += 2) {
       let handle = top[i];
@@ -139,7 +146,7 @@ const upstash: Store = {
       } catch {}
       leaders.push({ handle, count: Number(top[i + 1]) });
     }
-    return { taken: Math.min(CAP, Number(taken ?? 0)), recent: recent.map((v) => JSON.parse(v) as Lock), leaders };
+    return { taken: Math.min(CAP, Number(taken ?? 0)), waitTaken: Math.min(WCAP, Number(waitTaken ?? 0)), recent: recent.map((v) => JSON.parse(v) as Lock), leaders };
   },
 };
 
@@ -147,7 +154,7 @@ const PULSE = `
 local top = redis.call('ZREVRANGE', 'refs', 0, tonumber(ARGV[2]) - 1, 'WITHSCORES')
 local entries = {}
 for i = 1, #top, 2 do entries[#entries + 1] = redis.call('GET', 'e:' .. top[i]) or false end
-return { redis.call('GET', 'spots') or false, redis.call('LRANGE', 'recent', 0, tonumber(ARGV[1]) - 1), top, entries }`;
+return { redis.call('GET', 'spots') or false, redis.call('LRANGE', 'recent', 0, tonumber(ARGV[1]) - 1), top, entries, redis.call('GET', 'wait') or false }`;
 
 // Runs inside Redis, so it can't interleave with another claim.
 const CLAIM_SPOT = `
@@ -170,6 +177,7 @@ const windows = new Map<string, { n: number; reset: number }>();
 // Without a database there is no shared count: this one lives in a single
 // server process, which is only good for trying it out locally.
 const localSpots = new Map<string, number>();
+const localWait = new Map<string, number>();
 // Local development only: every entry also goes in memory, so the admin panel
 // has a list to show and its decisions reach the visitor. Never in production.
 const DEV = process.env.NODE_ENV !== "production";
@@ -210,16 +218,17 @@ const cookie: Store = {
     }
     return ++w.n <= max;
   },
-  async claimSpot(handle) {
-    const mine = localSpots.get(key(handle));
+  async claimSpot(handle, list = "list") {
+    const [m, cap] = list === "wait" ? [localWait, WCAP] : [localSpots, CAP];
+    const mine = m.get(key(handle));
     if (mine) return mine;
-    if (localSpots.size >= CAP) return null;
-    const n = localSpots.size + 1;
-    localSpots.set(key(handle), n);
+    if (m.size >= cap) return null;
+    const n = m.size + 1;
+    m.set(key(handle), n);
     return n;
   },
-  async spotsTaken() {
-    return localSpots.size;
+  async spotsTaken(list = "list") {
+    return (list === "wait" ? localWait : localSpots).size;
   },
   async addReferral(inviter) {
     const n = (localRefs.get(key(inviter)) ?? 0) + 1;
@@ -236,7 +245,7 @@ const cookie: Store = {
     return [...localRefs].sort((a, b) => b[1] - a[1]).slice(0, n).map(([handle, count]) => ({ handle, count }));
   },
   async pulse(nRecent, nTop) {
-    return { taken: localSpots.size, recent: localLocks.slice(0, nRecent), leaders: await this.topReferrers(nTop) };
+    return { taken: localSpots.size, waitTaken: localWait.size, recent: localLocks.slice(0, nRecent), leaders: await this.topReferrers(nTop) };
   },
   async recordLock(lock) {
     localLocks.unshift(lock);

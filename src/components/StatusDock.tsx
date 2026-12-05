@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "./Session";
-import { APP_STATUS, TASK_ORDER, appStatus } from "@/lib/entry";
+import { APP_STATUS, TASK_ORDER, allClosed, appStatus } from "@/lib/entry";
 import { LuCircleCheck } from "react-icons/lu";
 
 // A floating badge, on every page, for anyone signed in: how many friends
@@ -13,7 +13,7 @@ export default function StatusDock() {
   const pathname = usePathname();
   if (!ready || !entry || pathname.startsWith("/admin")) return null;
 
-  const full = !!spots && spots.taken >= spots.cap;
+  const full = allClosed(spots);
   const status = appStatus(entry, full);
   const s = APP_STATUS[status];
   const doneCount = TASK_ORDER.filter((t) => entry.done[t]).length;
@@ -42,7 +42,8 @@ export default function StatusDock() {
         </span>
         {status === "not_done" && <span className="font-mono text-[9px] tracking-[0.15em] text-white/45">{doneCount}/{TASK_ORDER.length} TASKS · FINISH UP →</span>}
         {entry.spot && status !== "not_done" && <span className="font-mono text-[9px] tracking-[0.15em] text-white/45">SPOT #{String(entry.spot).padStart(4, "0")}</span>}
-        {!entry.spot && full && <span className="font-mono text-[9px] tracking-[0.15em] text-white/45">LIST FULL · NO SPOT</span>}
+        {entry.wait && !entry.spot && status !== "not_done" && <span className="font-mono text-[9px] tracking-[0.15em] text-white/45">WAITLIST W#{String(entry.wait).padStart(4, "0")}</span>}
+        {!entry.spot && !entry.wait && full && <span className="font-mono text-[9px] tracking-[0.15em] text-white/45">LIST FULL · NO SPOT</span>}
       </div>
     </Link>
     </>

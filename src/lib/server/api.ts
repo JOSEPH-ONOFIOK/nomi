@@ -11,22 +11,36 @@ export const bad = (error: string, status = 400) => Response.json({ error }, { s
 export const numbering = hasDatabase || process.env.NODE_ENV !== "production";
 
 export async function spots(): Promise<Spots | null> {
-  return numbering ? { taken: await store.spotsTaken(), cap: site.listCap } : null;
+  if (!numbering) return null;
+  const [taken, waitTaken] = await Promise.all([store.spotsTaken(), store.spotsTaken("wait")]);
+  return { taken, cap: site.listCap, waitTaken, waitCap: site.waitlistCap };
 }
 
-export const listFull = async () => numbering && (await store.spotsTaken()) >= site.listCap;
+// The list and the waitlist are both full: no new sign-ups, no new numbers
+export async function closed() {
+  if (!numbering) return false;
+  const [taken, waitTaken] = await Promise.all([store.spotsTaken(), store.spotsTaken("wait")]);
+  return taken >= site.listCap && waitTaken >= site.waitlistCap;
+}
 
-// Once every task is done, hand out the next numbered spot (if any are left).
-// Saves the entry when it gets one. Safe to call repeatedly.
+// Once every task is done, hand out the next numbered spot, or a waitlist
+// number once the list is full. Saves the entry when it gets one. Safe to
+// call repeatedly.
 export async function settleSpot(entry: Entry) {
-  if (!numbering || entry.spot || !isComplete(entry)) return entry;
+  if (!numbering || entry.spot || entry.wait || !isComplete(entry)) return entry;
   const n = await store.claimSpot(entry.handle);
+  const at = Date.now();
   if (n) {
     entry.spot = n;
-    entry.spotAt = Date.now();
-    await store.put(entry);
-    await store.recordLock({ handle: entry.handle, spot: n, at: entry.spotAt }).catch(() => {});
+    entry.spotAt = at;
+  } else {
+    const w = await store.claimSpot(entry.handle, "wait");
+    if (!w) return entry;
+    entry.wait = w;
+    entry.waitAt = at;
   }
+  await store.put(entry);
+  await store.recordLock({ handle: entry.handle, spot: entry.spot ?? entry.wait!, at, ...(entry.spot ? {} : { wait: true as const }) }).catch(() => {});
   return entry;
 }
 
@@ -49,8 +63,8 @@ export async function creditReferral(friend: Entry, ref: unknown) {
 }
 
 // Creates the entry on first sign in, or returns the existing one. Once the
-// list is full, people who never signed up can't start; those who did keep
-// their entry (and see PENDING if they didn't get a spot).
+// list and the waitlist are both full, people who never signed up can't
+// start; those who did keep their entry (and see PENDING without a number).
 export async function enroll(handle: string, xid?: string) {
   const existing = await store.get(handle);
   if (existing) {
@@ -61,7 +75,7 @@ export async function enroll(handle: string, xid?: string) {
     }
     return existing;
   }
-  if (await listFull()) throw new Error("list_full");
+  if (await closed()) throw new Error("list_full");
   const now = Date.now();
   const entry: Entry = { handle, xid, createdAt: now, updatedAt: now, done: {} };
   await store.put(entry);

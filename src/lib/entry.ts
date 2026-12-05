@@ -24,6 +24,9 @@ export type Entry = {
   // Their numbered spot on the list (1 = first to finish all tasks), and when
   spot?: number;
   spotAt?: number;
+  // Their waitlist number, for those who finished after the list was full
+  wait?: number;
+  waitAt?: number;
   // Admin review. Unset = not reviewed yet.
   review?: Review;
   reviewedAt?: number;
@@ -37,25 +40,33 @@ export const stageOf = (e: Pick<Entry, "done" | "review">): Stage =>
   e.review ?? (isComplete(e) ? "to_review" : "in_progress");
 
 /** Spots claimed so far and the list size, sent to the browser. */
-export type Spots = { taken: number; cap: number };
+export type Spots = { taken: number; cap: number; waitTaken?: number; waitCap?: number };
+
+/** Every list spot is gone (the waitlist may still be open). */
+export const listIsFull = (s: Spots | null | undefined) => !!s && s.taken >= s.cap;
+/** The list and the waitlist are both full: no one new can get a number. */
+export const allClosed = (s: Spots | null | undefined) => listIsFull(s) && (!s!.waitCap || (s!.waitTaken ?? 0) >= s!.waitCap);
 
 export const TASK_ORDER: TaskId[] = ["follow", "engage", "tag", "wallet", "post"];
 
 export const isComplete = (e: Pick<Entry, "done">) => TASK_ORDER.every((t) => e.done[t]);
 
 // Where an explorer's application stands, as they see it
-export type AppStatus = "not_done" | "pending" | "found" | "not_approved";
+export type AppStatus = "not_done" | "pending" | "waitlist" | "found" | "not_approved";
 export const APP_STATUS: Record<AppStatus, { label: string; color: string; icon?: boolean }> = {
   not_done: { label: "NOT DONE", color: "#ff3df0" },
   pending: { label: "PENDING", color: "#3ef2ff" },
+  waitlist: { label: "WAITLISTED", color: "#f2d43a" },
   found: { label: "WE FOUND YOU", color: "#aaff00", icon: true },
   not_approved: { label: "NOT APPROVED", color: "#ff3df0" },
 };
-// listFull: once every spot is taken, anyone without one is PENDING (they can't finish now)
-export function appStatus(e: Pick<Entry, "done" | "review" | "spot">, listFull = false): AppStatus {
+// closed: once the list and the waitlist are both full, anyone without a
+// number is PENDING (they can't finish now)
+export function appStatus(e: Pick<Entry, "done" | "review" | "spot" | "wait">, closed = false): AppStatus {
   if (e.review === "approved") return "found";
   if (e.review === "rejected") return "not_approved";
-  if (listFull && !e.spot) return "pending";
+  if (!e.spot && e.wait) return "waitlist";
+  if (closed && !e.spot) return "pending";
   return isComplete(e) ? "pending" : "not_done";
 }
 
@@ -65,10 +76,11 @@ export function signupRow(e: Entry, referrals = 0) {
   const complete = isComplete(e);
   return {
     spot: e.spot ?? "",
+    waitlist: e.wait ?? "",
     handle: e.handle,
     wallet: e.wallet ?? "",
     complete: complete ? "yes" : "no",
-    status: e.spot ? "on list" : complete ? "pending (list full)" : "in progress",
+    status: e.spot ? "on list" : e.wait ? "waitlist" : complete ? "pending (all full)" : "in progress",
     review: e.review ?? (complete ? "to review" : ""),
     reviewed_at: iso(e.reviewedAt),
     spot_at: iso(e.spotAt),

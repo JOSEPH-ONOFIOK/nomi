@@ -7,8 +7,8 @@ import { canShareFiles, cardNomi, downloadExplorerCard, explorerCardFile } from 
 import { usePulse } from "@/lib/pulse";
 import LockIn from "./LockIn";
 import { XButton } from "./ui";
-import { APP_STATUS, TASK_ORDER, WALLET, appStatus, isComplete, type PublicEntry, type Spots, type TaskId } from "@/lib/entry";
-import { PINNED_ID, X_HANDLE, listOpen, site, spotLabel } from "@/lib/site";
+import { APP_STATUS, TASK_ORDER, WALLET, allClosed, appStatus, isComplete, listIsFull, type PublicEntry, type Spots, type TaskId } from "@/lib/entry";
+import { PINNED_ID, X_HANDLE, listOpen, site, spotLabel, waitLabel } from "@/lib/site";
 import { LuCheck, LuCircleCheck, LuClipboardPaste, LuRepeat2, LuDownload, LuEye, LuHeart, LuLock, LuRadioTower, LuShare2, LuTriangleAlert } from "react-icons/lu";
 
 const US = X_HANDLE.replace("@", "");
@@ -272,24 +272,34 @@ function DevConnect() {
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
-// How many of the numbered spots are gone, plus the mint supply
+// How many numbered spots are gone, plus the mint date. Once the list is
+// full the bar switches to the waitlist.
 function SpotsBar({ spots }: { spots: Spots }) {
-  const full = spots.taken >= spots.cap;
-  const left = spots.cap - spots.taken;
-  const pct = Math.min(100, (spots.taken / spots.cap) * 100);
-  // Urgency: cyan, then amber under 20% left, then pink and flashing under 5%
-  const last = !full && left <= Math.ceil(spots.cap * 0.05);
-  const low = !full && left <= Math.ceil(spots.cap * 0.2);
-  const col = full || last ? "#ff3df0" : low ? "#f2d43a" : "#3ef2ff";
+  const onWait = listIsFull(spots) && !!spots.waitCap;
+  const taken = onWait ? (spots.waitTaken ?? 0) : spots.taken;
+  const cap = onWait ? spots.waitCap! : spots.cap;
+  const full = taken >= cap;
+  const left = cap - taken;
+  const pct = Math.min(100, (taken / cap) * 100);
+  const noun = onWait ? "WAITLIST SPOTS" : "SPOTS";
+  // Urgency: cyan (amber on the waitlist), then amber under 20% left, then pink and flashing under 5%
+  const last = !full && left <= Math.ceil(cap * 0.05);
+  const low = !full && left <= Math.ceil(cap * 0.2);
+  const col = full || last ? "#ff3df0" : low || onWait ? "#f2d43a" : "#3ef2ff";
   return (
     <div className="mb-4">
+      {onWait && (
+        <p className="mb-2 rounded-lg border border-[#f2d43a]/50 bg-[#f2d43a]/[.07] px-3 py-1.5 text-center font-mono text-[10px] tracking-[0.18em] text-[#f2d43a]">
+          {full ? <>THE LIST AND THE WAITLIST ARE FULL</> : <>ALL {fmt(spots.cap)} LIST SPOTS CLAIMED · THE WAITLIST IS OPEN</>}
+        </p>
+      )}
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-[10px] tracking-[0.2em] sm:text-[11px]">
         <span className={full ? "text-magenta" : "text-white/60"}>
           {full ? (
-            <>ALL {fmt(spots.cap)} SPOTS CLAIMED</>
+            <>ALL {fmt(cap)} {noun} CLAIMED</>
           ) : (
             <>
-              <span className="font-bold" style={{ color: col }}>{fmt(spots.taken)}</span> / {fmt(spots.cap)} SPOTS CLAIMED
+              <span className="font-bold" style={{ color: col }}>{fmt(taken)}</span> / {fmt(cap)} {noun} CLAIMED
             </>
           )}
         </span>
@@ -301,14 +311,14 @@ function SpotsBar({ spots }: { spots: Spots }) {
         className="mt-2 h-3 overflow-hidden rounded-full border-2 border-black bg-white/[.06] shadow-[0_0_0_1px_#ffffff14]"
         role="progressbar"
         aria-valuemin={0}
-        aria-valuemax={spots.cap}
-        aria-valuenow={spots.taken}
-        aria-label="Explorer List spots claimed"
+        aria-valuemax={cap}
+        aria-valuenow={taken}
+        aria-label={onWait ? "Waitlist spots claimed" : "Explorer List spots claimed"}
       >
         <div
           className="h-full rounded-full transition-[width,background] duration-700"
           style={{
-            width: `${Math.max(pct, spots.taken ? 1.5 : 0)}%`,
+            width: `${Math.max(pct, taken ? 1.5 : 0)}%`,
             background: full ? col : `repeating-linear-gradient(90deg, ${col} 0 10px, ${col}aa 10px 12px)`,
             boxShadow: `0 0 14px ${col}`,
           }}
@@ -316,10 +326,10 @@ function SpotsBar({ spots }: { spots: Spots }) {
       </div>
       {!full && (
         <p className="mt-1.5 flex flex-wrap items-center justify-end gap-x-2 font-mono text-[10px] tracking-[0.2em] text-white/35">
-          {last && <span className="blink rounded bg-magenta px-1.5 py-0.5 font-bold text-black">LAST {fmt(left)} SPOTS</span>}
+          {last && <span className="blink rounded bg-magenta px-1.5 py-0.5 font-bold text-black">LAST {fmt(left)} {noun}</span>}
           {low && !last && <span className="font-bold text-[#f2d43a]">FILLING UP ·</span>}
           <span>
-            {fmt(left)} LEFT · FIRST TO FINISH ALL {TASK_ORDER.length} GET A NUMBER
+            {fmt(left)} LEFT · {onWait ? `FINISH ALL ${TASK_ORDER.length} TASKS FOR A WAITLIST NUMBER` : `FIRST TO FINISH ALL ${TASK_ORDER.length} GET A NUMBER`}
           </span>
         </p>
       )}
@@ -328,12 +338,13 @@ function SpotsBar({ spots }: { spots: Spots }) {
 }
 
 // Live lock-ins, newest first, scrolling past like a news ticker
-function LockTicker({ recent }: { recent: { handle: string; spot: number; at: number }[] }) {
+function LockTicker({ recent }: { recent: { handle: string; spot: number; at: number; wait?: boolean }[] }) {
   if (!recent.length) return null;
   const items = recent.map((r) => (
     <span key={`${r.handle}-${r.spot}`} className="mx-4 inline-flex items-center gap-1.5">
       <span className="h-1.5 w-1.5 rounded-full bg-lime shadow-[0_0_6px_#aaff00]" />
-      <span className="text-white/80">@{r.handle}</span> locked in <span className="font-bold text-lime">{spotLabel(r.spot)}</span>
+      <span className="text-white/80">@{r.handle}</span> {r.wait ? "joined the waitlist" : "locked in"}{" "}
+      <span className={`font-bold ${r.wait ? "text-[#f2d43a]" : "text-lime"}`}>{r.wait ? waitLabel(r.spot) : spotLabel(r.spot)}</span>
       <span className="text-white/30">· {ago(r.at)}</span>
     </span>
   ));
@@ -461,9 +472,11 @@ export default function AllowList() {
   const count = entry ? TASK_ORDER.filter((t) => entry.done[t]).length : 0;
   const complete = !!entry && isComplete(entry);
   const open = listOpen(auth);
-  const full = !!spots && spots.taken >= spots.cap;
-  // Registered, but the list filled up before they got a numbered spot
-  const pending = !!entry && !entry.spot && full;
+  const full = listIsFull(spots);
+  // The list and the waitlist are both full
+  const closed = allClosed(spots);
+  // Registered, but both filled up before they got a number
+  const pending = !!entry && !entry.spot && !entry.wait && closed;
 
   const saveWallet = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -485,6 +498,7 @@ export default function AllowList() {
       <LockIn
         handle={entry.handle}
         spot={entry.spot}
+        wait={entry.wait}
         onDone={() => {
           clearLocked();
           document.getElementById("receiver")?.scrollIntoView({ behavior: "smooth" });
@@ -507,10 +521,10 @@ export default function AllowList() {
             <p className="font-display text-2xl">Follow us on X and turn on notis.</p>
             <XButton className="mt-5" />
           </div>
-        ) : !entry && full ? (
+        ) : !entry && closed ? (
           <div className="mt-8 text-center">
             <p className="comic text-3xl text-magenta">The list is full.</p>
-            <p className="mx-auto mt-2 max-w-sm text-white/60">All {fmt(spots!.cap)} Explorer List spots are claimed. Follow us on X and turn on notis for what comes next.</p>
+            <p className="mx-auto mt-2 max-w-sm text-white/60">All {fmt(spots!.cap)} Explorer List spots and the waitlist are claimed. Follow us on X and turn on notis for what comes next.</p>
             <XButton className="mt-5" />
           </div>
         ) : !entry ? (
@@ -534,6 +548,11 @@ export default function AllowList() {
                     <span className="ml-2 rounded-md bg-lime px-1.5 py-0.5 font-bold text-black">{spotLabel(entry.spot)}</span>
                     <StatusBadge entry={entry} />
                   </>
+                ) : entry.wait ? (
+                  <>
+                    <span className="ml-2 rounded-md bg-[#f2d43a] px-1.5 py-0.5 font-bold text-black">{waitLabel(entry.wait)}</span>
+                    <StatusBadge entry={entry} />
+                  </>
                 ) : pending ? (
                   <span className="ml-2 rounded-md border border-magenta/60 px-1.5 py-0.5 text-[11px] tracking-[0.2em] text-magenta">PENDING</span>
                 ) : null}
@@ -547,8 +566,8 @@ export default function AllowList() {
             {pending ? (
               <div className="pop-in mt-6 rounded-2xl border-2 border-magenta/60 bg-magenta/[.07] p-6 text-center">
                 <p className="font-mono text-[11px] tracking-[0.3em] text-magenta">STATUS · PENDING</p>
-                <p className="comic mt-2 text-3xl">All {fmt(spots!.cap)} spots are claimed.</p>
-                <p className="mx-auto mt-2 max-w-sm text-white/60">You&apos;re registered, @{entry.handle}, but the list filled up before you got a number. Keep notis on for what&apos;s next.</p>
+                <p className="comic mt-2 text-3xl">The list and the waitlist are full.</p>
+                <p className="mx-auto mt-2 max-w-sm text-white/60">You&apos;re registered, @{entry.handle}, but both filled up before you got a number. Keep notis on for what&apos;s next.</p>
                 <XButton className="mt-5" />
               </div>
             ) : (
@@ -672,7 +691,7 @@ export default function AllowList() {
                 ) : (
                   <>
                     <p className="rounded-xl border-2 border-cyan/40 bg-cyan/[.06] px-3 py-2 text-sm text-white/80">
-                      <b className="text-cyan"><LuLock className="inline-block align-[-0.15em]" /> Final step.</b> Locking in claims your numbered spot on the Explorer List. It can&apos;t be undone.
+                      <b className="text-cyan"><LuLock className="inline-block align-[-0.15em]" /> Final step.</b> Locking in claims your {full ? "number on the waitlist" : "numbered spot on the Explorer List"}. It can&apos;t be undone.
                     </p>
                     <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm text-white/65">
                       <li>
@@ -709,6 +728,22 @@ export default function AllowList() {
                 )}
               </Step>
             </Receiver>
+            )}
+
+            {complete && entry.wait && !entry.spot && (
+              <div className="pop-in mt-6 flex flex-col items-center gap-3 rounded-2xl border-2 border-[#f2d43a] bg-[#f2d43a]/10 p-6 text-center shadow-[0_0_40px_#f2d43a44]">
+                <Image src="/art/logo.png" alt="" width={56} height={56} className="rounded-full border-[3px] border-black shadow-[0_0_20px_#f2d43a]" />
+                <p className="font-mono text-[11px] tracking-[0.3em] text-[#f2d43a]">EXPLORER WAITLIST</p>
+                <p className="comic text-6xl leading-none text-[#f2d43a] sm:text-7xl" style={{ textShadow: "0 0 24px #f2d43a88" }}>{waitLabel(entry.wait)}</p>
+                <p className="comic text-2xl">You&apos;re on the waitlist, @{entry.handle}.</p>
+                <p className="max-w-sm text-sm text-white/60">The {fmt(spots?.cap ?? site.listCap)} list spots went first. If spots open up, the waitlist moves up in order.</p>
+                <p className="rounded-full border px-3 py-1 font-mono text-[11px] tracking-[0.2em]" style={{ color: APP_STATUS[appStatus(entry)].color, borderColor: APP_STATUS[appStatus(entry)].color }}>
+                  APPLICATION · {APP_STATUS[appStatus(entry)].label}
+                </p>
+                <a href="#receiver" className={`${btnHot} mt-1`}>
+                  Now decode the signal ↓
+                </a>
+              </div>
             )}
 
             {complete && (entry.spot || !spots) && (

@@ -1,4 +1,4 @@
-import { authed, bad, creditReferral, listFull, settleSpot, spots } from "@/lib/server/api";
+import { authed, bad, closed, creditReferral, settleSpot, spots } from "@/lib/server/api";
 import { ipHash } from "@/lib/server/auth";
 import { TASK_ORDER, WALLET, toPublic, type Entry, type TaskId } from "@/lib/entry";
 import { PINNED_ID, site } from "@/lib/site";
@@ -36,9 +36,9 @@ async function complete(req: Request) {
   const a = await authed(req);
   if ("error" in a) return a.error;
   const { entry, body } = a;
-  // A full list stops new progress for anyone without a spot. Explorers who
-  // have one can still update their wallet.
-  if (!entry.spot && (await listFull())) return bad(`All ${listCapText} spots are claimed. You're registered as pending.`, 403);
+  // Once the list and the waitlist are both full, anyone without a number
+  // can't progress. Explorers who have one can still update their wallet.
+  if (!entry.spot && !entry.wait && (await closed())) return bad(`All ${listCapText} spots and the waitlist are full. You're registered as pending.`, 403);
   const task = body.task as TaskId;
   if (!TASK_ORDER.includes(task)) return bad("Unknown task.");
   const now = Date.now();

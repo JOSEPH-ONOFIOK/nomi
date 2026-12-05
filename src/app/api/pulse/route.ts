@@ -16,7 +16,7 @@ let inflight: Promise<unknown> | null = null;
 
 async function read() {
   const p = await store.pulse(8, 25);
-  return { spots: { taken: p.taken, cap: site.listCap }, recent: p.recent, leaders: p.leaders };
+  return { spots: { taken: p.taken, cap: site.listCap, waitTaken: p.waitTaken, waitCap: site.waitlistCap }, recent: p.recent, leaders: p.leaders };
 }
 
 export async function GET() {

@@ -13,6 +13,9 @@ export const site = {
   // Explorer List size: the first this-many people to finish every task
   // get a numbered spot (#0001, #0002, …). After that the list closes.
   listCap: 1000,
+  // Once the list is full, the next people to finish every task join the
+  // waitlist (W#0001, W#0002, …) instead. After that, registration closes.
+  waitlistCap: 1000,
   // Shown beside the spots bar. Put the date here once it's set, e.g. "MARCH 14".
   mintDate: "TBA",
   // Check the reply link people paste in step 3 against X: that the post is theirs,
@@ -25,6 +28,7 @@ export const site = {
 
 /** "#0042" */
 export const spotLabel = (n: number) => `#${String(n).padStart(4, "0")}`;
+export const waitLabel = (n: number) => `W#${String(n).padStart(4, "0")}`;
 
 // Derived from site.x: "@yourhandle", or "" while the X account isn't set
 export const X_HANDLE = (() => {
