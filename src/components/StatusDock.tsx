@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "./Session";
 import { APP_STATUS, TASK_ORDER, appStatus } from "@/lib/entry";
+import { LuCircleCheck } from "react-icons/lu";
 
 // A floating badge, on every page, for anyone signed in: how many friends
 // joined through their invite link, and where their application stands.
@@ -37,6 +38,7 @@ export default function StatusDock() {
         <span className="hidden font-mono text-[9px] tracking-[0.25em] text-white/50 sm:block">APPLICATION</span>
         <span className={`font-display text-base leading-tight sm:text-lg ${status === "pending" ? "status-pulse" : ""}`} style={{ color: s.color, textShadow: `0 0 14px ${s.color}88` }}>
           {s.label}
+          {s.icon && <LuCircleCheck className="ml-1 inline-block align-[-0.1em]" />}
         </span>
         {status === "not_done" && <span className="font-mono text-[9px] tracking-[0.15em] text-white/45">{doneCount}/{TASK_ORDER.length} TASKS · FINISH UP →</span>}
         {entry.spot && status !== "not_done" && <span className="font-mono text-[9px] tracking-[0.15em] text-white/45">SPOT #{String(entry.spot).padStart(4, "0")}</span>}

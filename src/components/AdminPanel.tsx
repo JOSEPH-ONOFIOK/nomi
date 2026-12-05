@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { TASK_ORDER, isComplete, stageOf, type Spots, type Stage, type TaskId } from "@/lib/entry";
 import { site, spotLabel } from "@/lib/site";
 import type { AdminEntry } from "@/app/api/admin/entries/route";
+import { LuArrowUpRight, LuCheck, LuDownload, LuRefreshCw, LuRotateCcw, LuTriangleAlert, LuX } from "react-icons/lu";
 
 // The registrations dashboard at /admin: sign in with ADMIN_KEY, then review,
 // approve or reject everyone on the Explorer List.
@@ -123,8 +124,8 @@ export default function AdminPanel() {
       right={
         <div className="flex flex-wrap items-center gap-2">
           <span className="hidden font-mono text-[10px] tracking-[0.2em] text-white/35 sm:inline">{loadedAt ? `UPDATED ${ago(loadedAt).toUpperCase()}` : ""}</span>
-          <button onClick={load} className={`${btn} border-white/15 text-white/70 hover:border-cyan hover:text-cyan`}>↻ REFRESH</button>
-          <a href="/api/admin/export" className={`${btn} border-white/15 text-white/70 hover:border-lime hover:text-lime`}>⇩ CSV</a>
+          <button onClick={load} className={`${btn} border-white/15 text-white/70 hover:border-cyan hover:text-cyan`}><LuRefreshCw /> REFRESH</button>
+          <a href="/api/admin/export" className={`${btn} border-white/15 text-white/70 hover:border-lime hover:text-lime`}><LuDownload /> CSV</a>
           <button
             onClick={async () => {
               await call("/api/admin/session", { method: "DELETE" });
@@ -148,7 +149,7 @@ export default function AdminPanel() {
           LOCAL TESTING: registrations are kept in memory and clear when the dev server restarts.
         </p>
       )}
-      {error && <p className="mb-5 rounded-xl border-2 border-magenta/50 bg-magenta/10 px-4 py-2 font-mono text-xs text-magenta">⚠ {error}</p>}
+      {error && <p className="mb-5 rounded-xl border-2 border-magenta/50 bg-magenta/10 px-4 py-2 font-mono text-xs text-magenta"><LuTriangleAlert className="inline-block align-[-0.15em]" /> {error}</p>}
 
       {/* ---------- stats ---------- */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -203,8 +204,8 @@ export default function AdminPanel() {
         </label>
         {selected.size > 0 && (
           <div className="ml-auto flex gap-2">
-            <button disabled={busy} onClick={() => decide([...selected], "approved")} className={`${btn} border-lime bg-lime text-black`}>✓ APPROVE</button>
-            <button disabled={busy} onClick={() => decide([...selected], "rejected")} className={`${btn} border-magenta text-magenta`}>✕ REJECT</button>
+            <button disabled={busy} onClick={() => decide([...selected], "approved")} className={`${btn} border-lime bg-lime text-black`}><LuCheck /> APPROVE</button>
+            <button disabled={busy} onClick={() => decide([...selected], "rejected")} className={`${btn} border-magenta text-magenta`}><LuX /> REJECT</button>
             <button disabled={busy} onClick={() => decide([...selected], "clear")} className={`${btn} border-white/20 text-white/60`}>RESET</button>
           </div>
         )}
@@ -258,7 +259,7 @@ function Row({ e, checked, onCheck, onDecide, busy }: { e: AdminEntry; checked: 
         )}
         {e.sameNetwork.length > 0 && (
           <p className="mt-1 font-mono text-[10px] text-[#f2d43a]" title="Added their wallet from the same network: could be bots, or just people sharing Wi-Fi">
-            ⚠ same network as {e.sameNetwork.slice(0, 3).map((h) => `@${h}`).join(", ")}
+            <LuTriangleAlert className="inline-block align-[-0.15em]" /> same network as {e.sameNetwork.slice(0, 3).map((h) => `@${h}`).join(", ")}
             {e.sameNetwork.length > 3 ? ` +${e.sameNetwork.length - 3}` : ""}
           </p>
         )}
@@ -271,12 +272,12 @@ function Row({ e, checked, onCheck, onDecide, busy }: { e: AdminEntry; checked: 
         ))}
         {e.tagLink && (
           <a href={e.tagLink} target="_blank" rel="noreferrer" className="ml-1 whitespace-nowrap font-mono text-[10px] text-cyan hover:underline" title={e.unchecked?.includes("tag") ? "Not checked against X: open it to confirm" : "Checked against X"}>
-            reply{e.unchecked?.includes("tag") ? " ?" : ""} ↗
+            reply{e.unchecked?.includes("tag") ? " ?" : ""} <LuArrowUpRight className="inline-block align-[-0.15em]" />
           </a>
         )}
         {e.postLink && (
           <a href={e.postLink} target="_blank" rel="noreferrer" className="ml-1 whitespace-nowrap font-mono text-[10px] text-magenta hover:underline" >
-            card ↗
+            card <LuArrowUpRight className="inline-block align-[-0.15em]" />
           </a>
         )}
         {!!e.unchecked?.length && <span className="ml-1 rounded border border-[#f2d43a]/60 px-1 font-mono text-[9px] tracking-[0.1em] text-[#f2d43a]">UNCHECKED</span>}
@@ -296,13 +297,13 @@ function Row({ e, checked, onCheck, onDecide, busy }: { e: AdminEntry; checked: 
       {/* actions */}
       <div className="col-start-2 flex gap-2 md:col-start-auto md:justify-end">
         {stage !== "approved" && (
-          <button disabled={busy || !complete} title={complete ? "" : "They haven't finished every task"} onClick={() => onDecide("approved")} className={`${btn} border-lime/70 text-lime hover:bg-lime hover:text-black`}>✓</button>
+          <button disabled={busy || !complete} title={complete ? "" : "They haven't finished every task"} onClick={() => onDecide("approved")} className={`${btn} border-lime/70 text-lime hover:bg-lime hover:text-black`} aria-label="Approve"><LuCheck /></button>
         )}
         {stage !== "rejected" && (
-          <button disabled={busy} onClick={() => onDecide("rejected")} className={`${btn} border-magenta/60 text-magenta hover:bg-magenta hover:text-black`}>✕</button>
+          <button disabled={busy} onClick={() => onDecide("rejected")} className={`${btn} border-magenta/60 text-magenta hover:bg-magenta hover:text-black`} aria-label="Reject"><LuX /></button>
         )}
         {e.review && (
-          <button disabled={busy} onClick={() => onDecide("clear")} title="Back to To review" className={`${btn} border-white/15 text-white/50 hover:text-white`}>↺</button>
+          <button disabled={busy} onClick={() => onDecide("clear")} title="Back to To review" className={`${btn} border-white/15 text-white/50 hover:text-white`} aria-label="Back to To review"><LuRotateCcw /></button>
         )}
       </div>
     </li>
@@ -363,7 +364,7 @@ function Login({ enabled, onIn }: { enabled: boolean; onIn: () => void }) {
         autoComplete="current-password"
         className="mt-2 w-full rounded-xl border-2 border-white/15 bg-black/40 px-3 py-2 font-mono text-sm outline-none focus:border-cyan"
       />
-      {error && <p className="mt-2 font-mono text-xs text-magenta">⚠ {error}</p>}
+      {error && <p className="mt-2 font-mono text-xs text-magenta"><LuTriangleAlert className="inline-block align-[-0.15em]" /> {error}</p>}
       <button disabled={busy || !key} className="fx-btn ink mt-4 w-full rounded-full bg-cyan py-2.5 font-display text-black disabled:opacity-40">
         {busy ? "Checking…" : "Sign in"}
       </button>

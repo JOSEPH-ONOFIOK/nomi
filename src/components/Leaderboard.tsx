@@ -2,6 +2,7 @@
 
 import { usePulse } from "@/lib/pulse";
 import { useSession } from "./Session";
+import { LuRadioTower } from "react-icons/lu";
 
 const MEDALS = ["#f2d43a", "#d8e2ff", "#ff9a5c"];
 
@@ -18,7 +19,7 @@ export default function Leaderboard() {
     <section aria-labelledby="top-inviters" className="mx-auto w-full max-w-[480px] rounded-2xl border-[3px] border-black bg-[#0b0820]/80 p-4 shadow-[0_0_0_2px_#ffffff14] sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="top-inviters" className="font-display text-xl text-white">
-          Top inviters <span aria-hidden>📡</span>
+          Top inviters <LuRadioTower className="inline-block align-[-0.15em] text-lime" aria-hidden />
         </h2>
         <span className="font-mono text-[10px] tracking-[0.2em] text-white/40">LIVE</span>
       </div>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { canvasDpr } from "@/lib/perf";
 import { transmission } from "@/lib/site";
 import { saveMemory, useMemories } from "@/lib/memories";
+import { LuCheck, LuRotateCcw } from "react-icons/lu";
 
 type Status = "searching" | "close" | "locking" | "decoding" | "done";
 type Phase = "tuning" | "decoding" | "done";
@@ -270,12 +271,12 @@ export default function Transmission() {
             <div className="pop-in absolute -right-4 bottom-6 rounded-xl border-[3px] border-magenta bg-[#0b0820] px-3 py-1.5 text-center font-display text-sm uppercase leading-tight text-magenta shadow-[0_0_18px_#ff3df088] [--r:-10deg] sm:-right-10">
               Memory {transmission.id}
               <br />
-              <span className="font-hand text-base normal-case text-white/80">{collected ? "logged ✓" : "logged"}</span>
+              <span className="font-hand text-base normal-case text-white/80">{collected ? <>logged <LuCheck className="inline-block align-[-0.15em]" /></> : "logged"}</span>
             </div>
           )}
           {status === "done" && (
             <button type="button" onClick={replay} className="fx-link mx-auto mt-3 block w-fit text-center font-mono text-xs tracking-[0.2em] text-white/50 hover:text-cyan">
-              ↺ REPLAY TRANSMISSION
+              <LuRotateCcw className="inline-block align-[-0.15em]" /> REPLAY TRANSMISSION
             </button>
           )}
         </div>

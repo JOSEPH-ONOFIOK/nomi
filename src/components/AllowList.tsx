@@ -9,6 +9,7 @@ import LockIn from "./LockIn";
 import { XButton } from "./ui";
 import { APP_STATUS, TASK_ORDER, WALLET, appStatus, isComplete, type PublicEntry, type Spots, type TaskId } from "@/lib/entry";
 import { PINNED_ID, X_HANDLE, listOpen, site, spotLabel } from "@/lib/site";
+import { LuCheck, LuCircleCheck, LuClipboardPaste, LuRepeat2, LuDownload, LuEye, LuHeart, LuLock, LuRadioTower, LuShare2, LuTriangleAlert } from "react-icons/lu";
 
 const US = X_HANDLE.replace("@", "");
 // The five tasks as people see them, in TASK_ORDER
@@ -104,7 +105,7 @@ function Receiver({ children }: { children: ReactElement<StepProps>[] }) {
               style={on ? { borderColor: h, boxShadow: `0 0 18px ${h}55, inset 0 0 14px ${h}22` } : undefined}
             >
               <span className={`text-base font-bold leading-none sm:text-lg ${s.props.done ? "text-lime" : ""}`} style={!s.props.done ? { color: on ? h : `${h}99` } : undefined}>
-                {s.props.done ? "✓" : `0${i + 1}`}
+                {s.props.done ? <LuCheck className="mx-auto" strokeWidth={3} /> : `0${i + 1}`}
               </span>
               <span className={`hidden text-[9px] tracking-[0.18em] sm:block ${on ? "text-white" : "text-white/40"}`}>{s.props.short}</span>
               {on && <span className="absolute -bottom-[9px] left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-b-2 border-r-2 bg-[#0b0820]" style={{ borderColor: h }} />}
@@ -148,7 +149,7 @@ function WalletHint({ value }: { value: string }) {
   if (!v) return null;
   const ok = WALLET.test(v);
   const msg = ok
-    ? "✓ LOOKS LIKE A VALID EVM ADDRESS"
+    ? "LOOKS LIKE A VALID EVM ADDRESS"
     : !v.startsWith("0x")
       ? "STARTS WITH 0x"
       : !/^0x[0-9a-fA-F]*$/.test(v)
@@ -156,7 +157,7 @@ function WalletHint({ value }: { value: string }) {
         : `${v.length}/42 CHARACTERS`;
   return (
     <p id="wallet-hint" aria-live="polite" className={`mt-2 font-mono text-[10px] tracking-[0.15em] ${ok ? "text-lime" : "text-white/45"}`}>
-      {msg}
+      {ok && <LuCircleCheck className="inline-block align-[-0.15em]" />} {msg}
     </p>
   );
 }
@@ -182,7 +183,7 @@ function ShareCard({ handle }: { handle: string }) {
       }}
       className="fx-btn ink inline-flex w-full items-center justify-center gap-2 rounded-full bg-cyan px-5 py-2.5 font-display text-base text-black shadow-[0_0_20px_#3ef2ff66] sm:w-auto"
     >
-      {state === "busy" ? "Preparing…" : state === "shared" ? "✓ Shared" : "📤 Share card to X"}
+      {state === "busy" ? "Preparing…" : state === "shared" ? <><LuCheck /> Shared</> : <><LuShare2 /> Share card to X</>}
     </button>
   );
 }
@@ -211,9 +212,9 @@ function LockInConfirm() {
         }}
         className="fx-btn ink mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-lime px-6 py-3 font-display text-lg text-black shadow-[0_0_24px_#aaff0066] transition hover:shadow-[0_0_36px_#aaff00] disabled:opacity-35 disabled:shadow-none sm:w-auto"
       >
-        {busy ? "Locking in…" : "🔒 Lock me in"}
+        {busy ? "Locking in…" : <><LuLock /> Lock me in</>}
       </button>
-      {error && <p className="mt-2 font-mono text-xs text-magenta">⚠ {error}</p>}
+      {error && <p className="mt-2 font-mono text-xs text-magenta"><LuTriangleAlert className="inline-block align-[-0.15em]" /> {error}</p>}
     </div>
   );
 }
@@ -242,7 +243,7 @@ function LinkProof({ task, disabled }: { task: TaskId; disabled?: boolean }) {
           {busy ? "Scanning…" : "Verify"}
         </button>
       </div>
-      {error && <p className="mt-2 font-mono text-xs text-magenta">⚠ {error}</p>}
+      {error && <p className="mt-2 font-mono text-xs text-magenta"><LuTriangleAlert className="inline-block align-[-0.15em]" /> {error}</p>}
     </form>
   );
 }
@@ -360,7 +361,7 @@ function StepsPreview() {
         <li key={t.short} className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/25 px-3 py-2">
           <span className="font-mono text-sm font-bold" style={{ color: HUES[i] }}>0{i + 1}</span>
           <span className="text-sm text-white/75">{t.title}</span>
-          <span className="ml-auto text-xs opacity-50" aria-hidden>🔒</span>
+          <LuLock className="ml-auto text-xs opacity-50" aria-hidden />
         </li>
       ))}
     </ol>
@@ -373,7 +374,7 @@ function InvitedBy() {
   if (!ref) return null;
   return (
     <p className="pop-in mx-auto mb-1 mt-6 max-w-md rounded-xl border-2 border-lime/50 bg-lime/[.07] px-4 py-2 text-center text-sm" style={{ ["--r" as string]: "0deg" }}>
-      <b className="text-lime">@{ref}</b> invited you to answer the signal. 📡
+      <b className="text-lime">@{ref}</b> invited you to answer the signal. <LuRadioTower className="inline-block align-[-0.15em] text-lime" aria-hidden />
     </p>
   );
 }
@@ -421,6 +422,7 @@ function StatusBadge({ entry }: { entry: Pick<PublicEntry, "done" | "review"> })
   return (
     <span className="ml-1.5 rounded-md border px-1.5 py-0.5 text-[11px] tracking-[0.15em]" style={{ color: st.color, borderColor: `${st.color}99` }}>
       {st.label}
+      {st.icon && <LuCircleCheck className="ml-1 inline-block align-[-0.15em]" />}
     </span>
   );
 }
@@ -572,7 +574,7 @@ export default function AllowList() {
                     }}
                     className={`${btn} ${entry.liked ? "border-magenta! text-magenta!" : ""}`}
                   >
-                    ♥ {entry.liked ? "LIKED" : "LIKE"}
+                    <LuHeart className={entry.liked ? "fill-current" : ""} /> {entry.liked ? "LIKED" : "LIKE"}
                   </button>
                   <button
                     onClick={() => {
@@ -581,7 +583,7 @@ export default function AllowList() {
                     }}
                     className={`${btn} ${entry.reposted ? "border-lime! text-lime!" : ""}`}
                   >
-                    ⟲ {entry.reposted ? "REPOSTED" : "REPOST"}
+                    <LuRepeat2 /> {entry.reposted ? "REPOSTED" : "REPOST"}
                   </button>
                   {pinned && (
                     <a href={pinned} target="_blank" rel="noreferrer" className="fx-link font-mono text-xs text-white/50">
@@ -642,14 +644,14 @@ export default function AllowList() {
                       }}
                       className={btn}
                     >
-                      ⎘ PASTE
+                      <LuClipboardPaste /> PASTE
                     </button>
                     <button type="submit" disabled={saving || wallet.trim() === entry.wallet} className={btnHot}>
                       {saving ? "Saving…" : entry.wallet ? "Update" : "Save"}
                     </button>
                   </div>
                   <WalletHint value={wallet} />
-                  {walletError && <p className="mt-2 font-mono text-xs text-magenta">⚠ {walletError}</p>}
+                  {walletError && <p className="mt-2 font-mono text-xs text-magenta"><LuTriangleAlert className="inline-block align-[-0.15em]" /> {walletError}</p>}
                   {walletSaved && <p className="pop-in mt-2 font-mono text-xs text-lime">WALLET UPDATED.</p>}
                 </form>
               </Step>
@@ -658,19 +660,19 @@ export default function AllowList() {
                 {done("post") ? (
                   <>
                   <div className="rounded-xl border-2 border-lime/60 bg-lime/[.07] p-4">
-                    <p className="font-display text-xl text-lime">🔒 You&apos;re locked in.</p>
+                    <p className="font-display text-xl text-lime"><LuLock className="inline-block align-[-0.15em]" /> You&apos;re locked in.</p>
                     <p className="mt-1 text-sm text-white/60">Your post is on record. The team reviews every Explorer card post before approving spots.</p>
                   </div>
                   <InviteLink handle={entry.handle} count={referrals} />
                   </>
                 ) : TASK_ORDER.some((t) => t !== "post" && !done(t)) ? (
                   <p className="rounded-xl border-2 border-dashed border-white/15 p-4 text-sm text-white/55">
-                    🔒 This is the final step. Finish steps 1 to 4 first, then post your card here to lock in your spot.
+                    <LuLock className="inline-block align-[-0.15em]" /> This is the final step. Finish steps 1 to 4 first, then post your card here to lock in your spot.
                   </p>
                 ) : (
                   <>
                     <p className="rounded-xl border-2 border-cyan/40 bg-cyan/[.06] px-3 py-2 text-sm text-white/80">
-                      <b className="text-cyan">🔒 Final step.</b> Locking in claims your numbered spot on the Explorer List. It can&apos;t be undone.
+                      <b className="text-cyan"><LuLock className="inline-block align-[-0.15em]" /> Final step.</b> Locking in claims your numbered spot on the Explorer List. It can&apos;t be undone.
                     </p>
                     <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm text-white/65">
                       <li>
@@ -688,7 +690,7 @@ export default function AllowList() {
                         onClick={async () => setDownloaded(await downloadExplorerCard(entry.handle))}
                         className={`${btn} ${downloaded ? "border-lime! text-lime!" : ""}`}
                       >
-                        ⇩ {downloaded ? "DOWNLOADED" : "DOWNLOAD CARD"}
+                        <LuDownload /> {downloaded ? "DOWNLOADED" : "DOWNLOAD CARD"}
                       </button>
                       <button
                         type="button"
@@ -700,7 +702,7 @@ export default function AllowList() {
                     </div>
                     <InviteLink handle={entry.handle} count={referrals} />
                     <p className="mt-4 rounded-xl border-2 border-[#f2d43a]/60 bg-[#f2d43a]/[.07] px-3 py-2 text-sm text-[#f2d43a]">
-                      👁 <b>We&apos;re watching.</b> Lock in without posting your card and tagging {X_HANDLE || "us"}, and your spot is gone.
+                      <LuEye className="inline-block align-[-0.15em]" /> <b>We&apos;re watching.</b> Lock in without posting your card and tagging {X_HANDLE || "us"}, and your spot is gone.
                     </p>
                     <LockInConfirm />
                   </>

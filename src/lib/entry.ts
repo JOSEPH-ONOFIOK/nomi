@@ -45,10 +45,10 @@ export const isComplete = (e: Pick<Entry, "done">) => TASK_ORDER.every((t) => e.
 
 // Where an explorer's application stands, as they see it
 export type AppStatus = "not_done" | "pending" | "found" | "not_approved";
-export const APP_STATUS: Record<AppStatus, { label: string; color: string }> = {
+export const APP_STATUS: Record<AppStatus, { label: string; color: string; icon?: boolean }> = {
   not_done: { label: "NOT DONE", color: "#ff3df0" },
   pending: { label: "PENDING", color: "#3ef2ff" },
-  found: { label: "WE FOUND YOU ✓", color: "#aaff00" },
+  found: { label: "WE FOUND YOU", color: "#aaff00", icon: true },
   not_approved: { label: "NOT APPROVED", color: "#ff3df0" },
 };
 // listFull: once every spot is taken, anyone without one is PENDING (they can't finish now)
