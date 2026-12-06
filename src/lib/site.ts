@@ -12,6 +12,8 @@ export const site = {
   pinnedPost: "https://x.com/nomisignals/status/2129289771709054991",
   // Explorer List size: the first this-many people to finish every task
   // get a numbered spot (#0001, #0002, …). After that the list closes.
+  // A notice shown under the nav on every page. Empty string hides it.
+  notice: "Our X account was suspended. We'll be back soon. Stay tuned.",
   listCap: 1000,
   // Once the list is full, the next people to finish every task join the
   // waitlist (W#0001, W#0002, …) instead. After that, registration closes.

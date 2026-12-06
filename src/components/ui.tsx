@@ -3,6 +3,7 @@ import Link from "next/link";
 import Scramble from "@/components/Scramble";
 import SignalAudio from "@/components/SignalAudio";
 import { site } from "@/lib/site";
+import { LuTriangleAlert } from "react-icons/lu";
 
 // Shared pieces for every page: nav, footer, glitch text, dividers.
 
@@ -61,6 +62,12 @@ export function SiteNav() {
             <XButton />
           </div>
         </nav>
+        {site.notice && (
+          <p role="status" className="mx-auto mt-2 flex w-fit max-w-[calc(100%-0.5rem)] items-center gap-2 rounded-full border-2 border-[#f2d43a]/70 bg-[#1a1405]/90 px-3.5 py-1.5 text-center font-mono text-[10px] tracking-[0.12em] text-[#f2d43a] shadow-[0_0_18px_#f2d43a33] backdrop-blur-md sm:text-[11px]">
+            <LuTriangleAlert className="shrink-0" aria-hidden />
+            <span>{site.notice.toUpperCase()}</span>
+          </p>
+        )}
       </header>
   );
 }
