@@ -276,39 +276,59 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 // full the bar switches to the waitlist.
 function SpotsBar({ spots }: { spots: Spots }) {
   const onWait = listIsFull(spots) && !!spots.waitCap;
-  const taken = onWait ? (spots.waitTaken ?? 0) : spots.taken;
-  const cap = onWait ? spots.waitCap! : spots.cap;
+  return (
+    <div className="mb-4 space-y-3">
+      {/* Explorer List bar: show the mint line here; compact once the waitlist is open */}
+      <Bar
+        taken={spots.taken}
+        cap={spots.cap}
+        noun="SPOTS"
+        kind="list"
+        compact={onWait}
+        showMint
+      />
+      {/* Once the list is full, the waitlist bar sits right below it */}
+      {onWait && (
+        <>
+          <p className="rounded-lg border border-[#ff8a3d]/50 bg-[#ff8a3d]/[.07] px-3 py-1.5 text-center font-mono text-[10px] tracking-[0.18em] text-[#ff8a3d]">
+            {(spots.waitTaken ?? 0) >= spots.waitCap! ? <>THE LIST AND THE WAITLIST ARE FULL</> : <>EXPLORER LIST FULL · THE WAITLIST IS OPEN — JOIN IT BELOW</>}
+          </p>
+          <Bar taken={spots.waitTaken ?? 0} cap={spots.waitCap!} noun="WAITLIST SPOTS" kind="wait" />
+        </>
+      )}
+    </div>
+  );
+}
+
+// One progress bar — reused for the Explorer List and the waitlist.
+function Bar({ taken, cap, noun, kind, compact = false, showMint = false }: { taken: number; cap: number; noun: string; kind: "list" | "wait"; compact?: boolean; showMint?: boolean }) {
   const full = taken >= cap;
   const left = cap - taken;
   const pct = Math.min(100, (taken / cap) * 100);
-  const noun = onWait ? "WAITLIST SPOTS" : "SPOTS";
-  // Urgency: cyan (amber on the waitlist), then amber under 20% left, then pink and flashing under 5%
+  const onWait = kind === "wait";
   const last = !full && left <= Math.ceil(cap * 0.05);
   const low = !full && left <= Math.ceil(cap * 0.2);
-  const col = full || last ? "#ff3df0" : low || onWait ? "#ff8a3d" : "#3ef2ff";
+  const col = full ? (onWait ? "#ff3df0" : "#aaff6a") : last ? "#ff3df0" : low || onWait ? "#ff8a3d" : "#3ef2ff";
   return (
-    <div className="mb-4">
-      {onWait && (
-        <p className="mb-2 rounded-lg border border-[#ff8a3d]/50 bg-[#ff8a3d]/[.07] px-3 py-1.5 text-center font-mono text-[10px] tracking-[0.18em] text-[#ff8a3d]">
-          {full ? <>THE LIST AND THE WAITLIST ARE FULL</> : <>ALL {fmt(spots.cap)} LIST SPOTS CLAIMED · THE WAITLIST IS OPEN</>}
-        </p>
-      )}
+    <div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-[10px] tracking-[0.2em] sm:text-[11px]">
-        <span className={full ? "text-magenta" : "text-white/60"}>
+        <span className={full ? (onWait ? "text-magenta" : "font-bold text-[#aaff6a]") : "text-white/60"}>
           {full ? (
-            <>ALL {fmt(cap)} {noun} CLAIMED</>
+            onWait ? <>ALL {fmt(cap)} {noun} CLAIMED</> : <>✓ EXPLORER LIST FULL · ALL {fmt(cap)} SPOTS CLAIMED</>
           ) : (
             <>
               <span className="font-bold" style={{ color: col }}>{fmt(taken)}</span> / {fmt(cap)} {noun} CLAIMED
             </>
           )}
         </span>
-        <span className="text-white/40">
-          MINT: <span className="text-lime">{site.mintDate}</span>{site.mintPrice.toUpperCase() !== "TBA" && <> · <span className="text-lime">{site.mintPrice}</span></>} · {site.mintVenue.toUpperCase()}
-        </span>
+        {showMint && (
+          <span className="text-white/40">
+            MINT: <span className="text-lime">{site.mintDate}</span>{site.mintPrice.toUpperCase() !== "TBA" && <> · <span className="text-lime">{site.mintPrice}</span></>} · {site.mintVenue.toUpperCase()}
+          </span>
+        )}
       </div>
       <div
-        className="mt-2 h-3 overflow-hidden rounded-full border-2 border-black bg-white/[.06] shadow-[0_0_0_1px_#ffffff14]"
+        className={`mt-2 overflow-hidden rounded-full border-2 border-black bg-white/[.06] shadow-[0_0_0_1px_#ffffff14] ${compact ? "h-2" : "h-3"}`}
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={cap}
@@ -392,6 +412,43 @@ function InvitedBy() {
 }
 
 // Their invite link, as on Mochi: a friend counts once they connect X and add a wallet
+// After locking in: nudge to turn on browser notifications so they hear about
+// the mint / their spot. Uses the native Notification API — opt-in, no server.
+function NotifyNudge() {
+  const [state, setState] = useState<"idle" | "on" | "blocked" | "unsupported">(() => {
+    if (typeof window === "undefined" || !("Notification" in window)) return "unsupported";
+    return Notification.permission === "granted" ? "on" : Notification.permission === "denied" ? "blocked" : "idle";
+  });
+  if (state === "unsupported") return null;
+  const ask = async () => {
+    try {
+      const p = await Notification.requestPermission();
+      if (p === "granted") {
+        setState("on");
+        new Notification("Nyro notifications on 🛸", { body: "We'll ping you about the mint and your spot.", icon: "/art/logo.png" });
+      } else setState(p === "denied" ? "blocked" : "idle");
+    } catch { /* ignore */ }
+  };
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-cyan/40 bg-cyan/[.06] p-4">
+      <div className="min-w-0">
+        <p className="font-display text-cyan"><LuRadioTower className="inline-block align-[-0.15em]" /> {state === "on" ? "Notifications on" : "Turn on notifications"}</p>
+        <p className="mt-0.5 text-xs text-white/55">
+          {state === "on" ? "You're set — we'll ping you about the mint and your spot."
+            : state === "blocked" ? "Blocked. Allow notifications for this site in your browser settings."
+            : "Get pinged the moment the mint goes live and when your spot is approved."}
+        </p>
+      </div>
+      {state === "idle" && (
+        <button onClick={ask} className="fx-btn ink shrink-0 rounded-full bg-cyan px-5 py-2 font-display text-sm text-black transition hover:-translate-y-0.5">
+          Turn on
+        </button>
+      )}
+      {state === "on" && <LuCircleCheck className="shrink-0 text-cyan" size={22} />}
+    </div>
+  );
+}
+
 function InviteLink({ handle, count }: { handle: string; count: number }) {
   const [copied, setCopied] = useState(false);
   const link = `${location.origin}/signal?ref=${handle.toLowerCase()}`;
@@ -684,6 +741,7 @@ export default function AllowList() {
                     <p className="font-display text-xl text-lime"><LuLock className="inline-block align-[-0.15em]" /> You&apos;re locked in.</p>
                     <p className="mt-1 text-sm text-white/60">Your post is on record. The team reviews every Explorer card post before approving spots.</p>
                   </div>
+                  <NotifyNudge />
                   <InviteLink handle={entry.handle} count={referrals} />
                   </>
                 ) : TASK_ORDER.some((t) => t !== "post" && !done(t)) ? (
