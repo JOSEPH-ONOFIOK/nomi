@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import WarpRoadmap from "@/components/WarpRoadmap";
+import SignalStrip from "@/components/SignalStrip";
 import CrewScanner from "@/components/CrewScanner";
 import HeroBanner from "@/components/HeroBanner";
 import { Glitch, Kicker, SiteFooter, SiteNav, Tear } from "@/components/ui";
 import Reveal from "@/components/Reveal";
-import { site, roadmap, principles } from "@/lib/site";
+import { site, principles } from "@/lib/site";
 
 
 export default function Home() {
@@ -36,23 +36,44 @@ export default function Home() {
                 Answer the signal
               </Link>
               <a href="#crew" className="fx-btn rounded-full border-[3px] border-cyan/70 bg-black/30 px-6 py-3 font-display text-cyan transition hover:bg-cyan hover:text-black">
-                Meet the crew
+                About Nyro
               </a>
             </div>
+            <SignalStrip />
           </div>
         </div>
 
       </section>
 
+      {/* ============ ENTER THE STORY ============ */}
+      <section id="about" className="relative scroll-mt-24 overflow-hidden">
+        <div className="mx-auto max-w-4xl px-5 py-24 text-center">
+          <Reveal>
+            <Kicker color="text-lime">ABOUT // WHAT IS NYRO</Kicker>
+            <h2 className="comic mt-3 text-4xl sm:text-6xl">
+              <Glitch text="The new face of BNB." />
+            </h2>
+            <p className="mx-auto mt-5 max-w-lg text-lg text-white/70">
+              A community of explorers wrapped around a collection of character NFTs. Let a Nyro tell you the whole story — and fly you through the four worlds of the route.
+            </p>
+            <Link
+              href="/story"
+              className="fx-btn ink mt-8 inline-flex items-center gap-2 rounded-full bg-lime px-8 py-3.5 font-display text-black shadow-[0_0_30px_#f0b90baa] transition hover:-translate-y-0.5 hover:shadow-[0_0_48px_#f0b90b]"
+            >
+              ▸ Enter the story
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+
       <Tear label="CREW SIGNALS DETECTED" />
 
-      {/* ============ THE CREW ============ */}
+      {/* ============ ABOUT NYRO ============ */}
       <section id="crew" className="relative scroll-mt-20 overflow-hidden">
-        {/* the first Nyro sketch, faint behind the crew */}
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center lg:justify-start" aria-hidden>
-          <div className="relative aspect-square h-[115%] max-h-[900px] opacity-[0.13] mix-blend-screen lg:-ml-[6%]">
-            <Image src="/art/sketch.jpg" alt="" fill sizes="900px" className="object-contain" style={{ filter: "invert(1) sepia(1) saturate(6) hue-rotate(130deg) brightness(1.1)" }} />
-          </div>
+        {/* the gold Nyro adventure scene, faint behind the crew */}
+        <div className="pointer-events-none absolute inset-0" aria-hidden>
+          <Image src="/art/scene-accent-bg.jpg" alt="" fill sizes="100vw" className="object-cover opacity-30" style={{ maskImage: "radial-gradient(ellipse at center, #000 34%, transparent 80%)", WebkitMaskImage: "radial-gradient(ellipse at center, #000 34%, transparent 80%)" }} />
+          <div className="absolute inset-0 bg-void/40" />
         </div>
         <div className="relative mx-auto max-w-6xl px-5 py-20">
           <Reveal>
@@ -61,29 +82,6 @@ export default function Home() {
         </div>
       </section>
 
-      <Tear label="PREPARE FOR JUMP" />
-
-      {/* ============ THE ROUTE — WARP ============ */}
-      <section id="route" className="relative">
-        <div className="mx-auto max-w-6xl px-5 pt-16 text-center">
-          <Reveal>
-            <Kicker color="text-lime">THE ROUTE // 4 PORTALS</Kicker>
-            <h2 className="comic mt-3 text-4xl sm:text-6xl">
-              <Glitch text="Jump through the Veil." />
-            </h2>
-            <p className="mx-auto mt-4 max-w-md text-white/60">Four portals, one per phase. Scroll to make the jump.</p>
-          </Reveal>
-        </div>
-        {/* full roadmap for screen readers (the warp shows one stop at a time) */}
-        <ol className="sr-only">
-          {roadmap.map((r) => (
-            <li key={r.phase}>Stop {r.phase}, {r.place}: {r.title}. {r.items.join(", ")}.</li>
-          ))}
-        </ol>
-        <div aria-hidden>
-          <WarpRoadmap />
-        </div>
-      </section>
 
       {/* ============ VEIL PROTOCOL ============ */}
       <section className="relative">

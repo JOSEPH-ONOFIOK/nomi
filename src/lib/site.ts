@@ -14,7 +14,7 @@ export const site = {
   notice: "Nyro on BNB · Coming to OpenSea · 13th Dec · 3PM UTC",
   // Explorer List size: the first this-many people to finish every task
   // get a numbered spot (#0001, #0002, …). After that, the waitlist.
-  listCap: 1000,
+  listCap: 500,
   // Once the list is full, the next people to finish every task join the
   // waitlist (W#0001, W#0002, …) instead. After that, registration closes.
   waitlistCap: 1000,
@@ -29,7 +29,73 @@ export const site = {
   // false = only check the link looks like an X post link, and mark it "unchecked"
   // in the admin panel so you can review it by hand. Switch back to true later.
   checkPostLinks: false,
+  // The About section: the plain-English pitch under the hero.
+  about: {
+    // One or two sentences, the honest "what is this".
+    lead: "Nyro is the newest mascot on BNB Chain — a community-owned universe of explorers wrapped around a collection of character NFTs.",
+    body: "No roadmap full of promises. We ship a real product, grow a real community, and let the collectibles be an optional layer on top — never a paywall. The art, the lore and the signals are the point; owning a Nyro just means you were here first.",
+    // The hard facts, shown as a small spec strip. Blank value hides a row.
+    facts: [
+      { k: "Chain", v: "BNB Chain" },
+      { k: "Mint", v: "OpenSea · 13 Dec, 3PM UTC" },
+      { k: "Supply", v: "TBA" },
+      { k: "Price", v: "TBA" },
+    ],
+  },
 };
+
+// The /story cutscene: a Nyro narrates as the ship flies world to world.
+// First chapter introduces Nyro; the rest are the four roadmap stops.
+export const story = [
+  {
+    phase: "00",
+    place: "The Signal",
+    hue: "#f0b90b",
+    lines: [
+      "Hey. You caught the signal.",
+      "I'm a Nyro — the newest mascot drifting in off BNB Chain.",
+      "We're a community of explorers wrapped around a collection of character NFTs. No empty promises, no paywalls. Just a real thing, built in the open.",
+      "Strap in. Let me show you where we're headed.",
+    ],
+  },
+  {
+    phase: "01",
+    place: "Base Camp",
+    hue: "#3ef2ff",
+    lines: [
+      "First stop: Base Camp. This is where it all begins.",
+      "We lock in who Nyro is — the universe, the crew, the lore, this very transmission. You're reading chapter one.",
+    ],
+  },
+  {
+    phase: "02",
+    place: "The Map Room",
+    hue: "#ff3df0",
+    lines: [
+      "Next, the Map Room. We build the experience.",
+      "An interactive universe map, a signal-discovery system, explorer profiles, a memory archive — the first playable story.",
+    ],
+  },
+  {
+    phase: "03",
+    place: "The Gathering",
+    hue: "#f0b90b",
+    lines: [
+      "Then the Gathering. This is where the crew grows.",
+      "Exploration events, collaborative discoveries, new worlds, achievements — lore shaped by the explorers themselves.",
+    ],
+  },
+  {
+    phase: "04",
+    place: "The Vault",
+    hue: "#7b5cff",
+    lines: [
+      "Last stop: the Vault. The collectibles.",
+      "Character NFTs with verifiable ownership — an optional layer, never required to explore.",
+      "That's the route. Now — want to come with us?",
+    ],
+  },
+] as const;
 
 /** "#0042" */
 export const spotLabel = (n: number) => `#${String(n).padStart(4, "0")}`;

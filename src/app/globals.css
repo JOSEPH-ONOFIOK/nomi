@@ -369,3 +369,61 @@ input[type="range"].dial:focus-visible { outline: 2px dashed #3ef2ff; outline-of
   .veil-glitch, .veil-bar, .veil-flash { display: none; }
   .fx-btn:hover { transform: none; }
 }
+
+/* ---------- about: talking Nyro ---------- */
+@keyframes nyro-bob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-14px) rotate(2deg); } }
+.nyro-bob { animation: nyro-bob 4s ease-in-out infinite; }
+@keyframes nebula-drift { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(1.15); } 100% { transform: rotate(360deg) scale(1); } }
+.nebula-drift { background: radial-gradient(circle at 40% 40%, #f0b90b55, transparent 55%), radial-gradient(circle at 65% 65%, #7b5cff55, transparent 55%); filter: blur(26px); animation: nebula-drift 22s linear infinite; }
+@keyframes caret-blink { 0%,45% { opacity: 1; } 55%,100% { opacity: 0; } }
+.type-caret { animation: caret-blink 1s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .nyro-bob, .nebula-drift, .type-caret { animation: none; }
+}
+
+/* ---------- route voyage ---------- */
+@keyframes ship-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.ship-float { animation: ship-float 3s ease-in-out infinite; }
+@keyframes portal-arrive { 0% { transform: translate(-50%,-50%) scale(0.2); opacity: 0; } 100% { transform: translate(-50%,-50%) scale(1); opacity: 1; } }
+.portal-arrive { animation: portal-arrive 0.9s cubic-bezier(.22,.9,.3,1); }
+@media (prefers-reduced-motion: reduce) {
+  .ship-float { animation: none; }
+  .portal-arrive { animation: none; opacity: 1; }
+}
+
+/* ---------- story set pieces ---------- */
+@keyframes grid-drift { from { background-position: 0 0; } to { background-position: 0 48px; } }
+.grid-drift { animation: grid-drift 1.6s linear infinite; }
+@keyframes vault-float { 0%,100% { transform: translateY(0) rotate(var(--r,0)); } 50% { transform: translateY(-16px) rotate(var(--r,0)); } }
+.vault-float { animation: vault-float 5s ease-in-out infinite; }
+@keyframes signal-ring { 0% { transform: scale(.3); opacity: .8; } 100% { transform: scale(2.6); opacity: 0; } }
+.signal-ring { animation: signal-ring 3.3s ease-out infinite; }
+@keyframes signal-tune { 0%,100% { opacity: 1; } 45% { opacity: .15; } 60% { opacity: .9; } }
+.signal-tune { animation: signal-tune 0.5s steps(2) 4; }
+@media (prefers-reduced-motion: reduce) {
+  .grid-drift, .vault-float, .signal-ring, .signal-tune { animation: none; }
+}
+
+/* ---------- story: Gachiakuta-style adventure intro ---------- */
+@keyframes intro-push {
+  0% { transform: scale(1.02) translateY(2%); opacity: 0; }
+  12% { opacity: 1; }
+  82% { transform: scale(1.22) translateY(-3%); opacity: 1; }
+  100% { transform: scale(1.5) translateY(-5%); opacity: 0; }
+}
+.intro-push { animation: intro-push 3.8s cubic-bezier(.3,.1,.3,1) forwards; transform-origin: 50% 42%; }
+@keyframes intro-copy {
+  0%,14% { opacity: 0; transform: translateY(14px); }
+  28% { opacity: 1; transform: translateY(0); }
+  74% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+.intro-copy { animation: intro-copy 3.8s ease forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .intro-push, .intro-copy { animation: none; }
+}
+
+/* ---------- story: global smoothing ---------- */
+.glitch-in { animation-duration: 0.55s; }
+/* smooth colour/opacity transitions on story chrome */
+.story-smooth, .story-smooth * { transition: color .5s ease, border-color .5s ease, background-color .5s ease, box-shadow .5s ease; }

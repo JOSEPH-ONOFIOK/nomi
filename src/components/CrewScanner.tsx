@@ -28,9 +28,9 @@ export default function CrewScanner() {
     >
       {/* ---- heading (first on phones; top-left on desktop) ---- */}
       <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
-        <p className="font-mono text-xs tracking-[0.25em] text-cyan">CREW // 5 SIGNALS LOCKED</p>
+        <p className="font-mono text-xs tracking-[0.25em] text-cyan">ABOUT NYRO // 5 SIGNALS LOCKED</p>
         <h2 className="comic mt-3 text-4xl sm:text-6xl">
-          <span className="glitch" data-text="Meet the Nyro.">Meet the Nyro.</span>
+          <span className="glitch" data-text="About Nyro.">About Nyro.</span>
         </h2>
       </div>
 

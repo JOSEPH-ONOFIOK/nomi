@@ -53,9 +53,9 @@ export function SiteNav() {
             <span className="font-display text-lg tracking-wide">NYRO</span>
           </Link>
           <div className="hidden items-center gap-7 font-mono text-xs tracking-[0.2em] text-white/60 md:flex">
+            <Scramble href="/story" text="THE STORY" className="fx-link hover:text-lime" />
             <Scramble href="/signal" text="THE SIGNAL" className="fx-link hover:text-cyan" />
-            <Scramble href="/#crew" text="THE CREW" className="fx-link hover:text-magenta" />
-            <Scramble href="/#route" text="THE ROUTE" className="fx-link hover:text-lime" />
+            <Scramble href="/#crew" text="ABOUT NYRO" className="fx-link hover:text-magenta" />
           </div>
           <div className="flex items-center gap-2">
             <SignalAudio />
