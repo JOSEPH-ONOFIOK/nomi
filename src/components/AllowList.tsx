@@ -9,7 +9,7 @@ import LockIn from "./LockIn";
 import { XButton } from "./ui";
 import { APP_STATUS, TASK_ORDER, WALLET, allClosed, appStatus, isComplete, listIsFull, type PublicEntry, type Spots, type TaskId } from "@/lib/entry";
 import { PINNED_ID, X_HANDLE, listOpen, site, spotLabel, waitLabel } from "@/lib/site";
-import { LuCheck, LuCircleCheck, LuClipboardPaste, LuRepeat2, LuDownload, LuEye, LuHeart, LuLock, LuRadioTower, LuShare2, LuTriangleAlert } from "react-icons/lu";
+import { LuCheck, LuCircleCheck, LuClipboardPaste, LuRepeat2, LuDownload, LuEye, LuHeart, LuLock, LuRadioTower, LuShare2, LuSparkles, LuTriangleAlert } from "react-icons/lu";
 
 const US = X_HANDLE.replace("@", "");
 // The five tasks as people see them, in TASK_ORDER
@@ -740,6 +740,15 @@ export default function AllowList() {
                   <div className="rounded-xl border-2 border-lime/60 bg-lime/[.07] p-4">
                     <p className="font-display text-xl text-lime"><LuLock className="inline-block align-[-0.15em]" /> You&apos;re locked in.</p>
                     <p className="mt-1 text-sm text-white/60">Your post is on record. The team reviews every Explorer card post before approving spots.</p>
+                  </div>
+                  <div className="mt-3 rounded-xl border-2 border-lime/40 bg-black/30 p-4">
+                    <p className="font-display text-lime"><LuSparkles className="inline-block align-[-0.15em]" /> What happens at mint</p>
+                    <ul className="mt-2 space-y-1.5 text-sm text-white/70">
+                      <li>• It&apos;s a <b className="text-white">public mint on OpenSea</b> ({site.mintDate}).</li>
+                      <li>• On the <b className="text-lime">Explorer List? You claim yours FREE.</b> Your spot is reserved.</li>
+                      <li>• The <b className="text-white">official OpenSea link</b> will be posted on {X_HANDLE || "our X"} — only trust that one.</li>
+                      <li>• <b className="text-white">Turn on notifications below</b> so you don&apos;t miss it.</li>
+                    </ul>
                   </div>
                   <NotifyNudge />
                   <InviteLink handle={entry.handle} count={referrals} />
