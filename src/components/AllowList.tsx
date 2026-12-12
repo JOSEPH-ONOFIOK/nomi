@@ -17,7 +17,7 @@ const TASK_INFO = [
   { short: "FOLLOW", title: `Follow ${X_HANDLE || "our X"}` },
   { short: "ENGAGE", title: "Like and repost the pinned post" },
   { short: "TAG", title: "Tag a friend or two on the pinned tweet and drop your comment" },
-  { short: "WALLET", title: "Add your EVM wallet" },
+  { short: "WALLET", title: "Add your EVM / BNB wallet" },
   { short: "LOCK IN", title: "Post your Explorer card and lock in" },
 ];
 
@@ -632,7 +632,8 @@ export default function AllowList() {
                 )}
               </Step>
 
-              <Step n={4} short="WALLET" title="Add your EVM wallet" done={done("wallet")}>
+              <Step n={4} short="WALLET" title="Add your EVM / BNB wallet" done={done("wallet")}>
+                <p className="mb-2 font-mono text-[10px] leading-relaxed text-white/40">The mint is on BNB Chain. Paste your BNB (BSC) wallet — any EVM address works, since BNB uses the same 0x format.</p>
                 <form onSubmit={saveWallet}>
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <input
