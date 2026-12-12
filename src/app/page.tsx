@@ -35,9 +35,9 @@ export default function Home() {
               <Link href="/signal" className="fx-btn ink rounded-full bg-magenta px-6 py-3 font-display text-black shadow-[0_0_28px_#ff3df088] transition hover:-translate-y-0.5 hover:shadow-[0_0_40px_#ff3df0]">
                 Answer the signal
               </Link>
-              <a href="#crew" className="fx-btn rounded-full border-[3px] border-cyan/70 bg-black/30 px-6 py-3 font-display text-cyan transition hover:bg-cyan hover:text-black">
-                About Nyro
-              </a>
+              <Link href="/story" className="fx-btn rounded-full border-[3px] border-cyan/70 bg-black/30 px-6 py-3 font-display text-cyan transition hover:bg-cyan hover:text-black">
+                The story
+              </Link>
             </div>
             <SignalStrip />
           </div>
