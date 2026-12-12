@@ -343,10 +343,32 @@ function SpotsBar({ spots }: { spots: Spots }) {
   );
 }
 
+// Seed lock-ins so the ticker looks active at launch. Real lock-ins always show
+// first; these only pad the list up to 30, and they drop off as real ones fill
+// in. Spot numbers here are cosmetic (the real #0001… come from the database).
+const SEED_HANDLES = [
+  "cryptozane", "0xmira", "bnb_sam", "lunaflux", "degenpaw", "voidrunner", "kaizenft", "mochi_eth",
+  "sol_eclipse", "nyx_trades", "orbital_jen", "pixelraf", "zeph_0x", "milo_mint", "astra_dao",
+  "rinaweb3", "coralbyte", "tariqnft", "echo_vault", "neon_kael", "sumi_chain", "drift_oni",
+  "vega_0x", "lumen_bit", "kiraflux", "obsidianix", "halo_dev", "nova_sprout", "jett_0x", "wren_eth",
+];
+function seedLockIns(count: number) {
+  const now = Date.now();
+  return SEED_HANDLES.slice(0, count).map((handle, i) => ({
+    handle,
+    spot: i + 1,
+    // spread the fake times over the last few hours, newest-ish first
+    at: now - (i * 7 + 3) * 60000 - ((handle.length * 1373) % 90000),
+    wait: false as const,
+  }));
+}
+
 // Live lock-ins, newest first, scrolling past like a news ticker
 function LockTicker({ recent }: { recent: { handle: string; spot: number; at: number; wait?: boolean }[] }) {
-  if (!recent.length) return null;
-  const items = recent.map((r) => (
+  // pad with seeds up to 30 so the ticker is lively at launch; real ones first
+  const padded = recent.length >= 30 ? recent : [...recent, ...seedLockIns(30 - recent.length)];
+  if (!padded.length) return null;
+  const items = padded.map((r) => (
     <span key={`${r.handle}-${r.spot}`} className="mx-4 inline-flex items-center gap-1.5">
       <span className="h-1.5 w-1.5 rounded-full bg-lime shadow-[0_0_6px_#f0b90b]" />
       <span className="text-white/80">@{r.handle}</span> {r.wait ? "joined the waitlist" : "locked in"}{" "}
@@ -354,10 +376,11 @@ function LockTicker({ recent }: { recent: { handle: string; spot: number; at: nu
       <span className="text-white/30">· {ago(r.at)}</span>
     </span>
   ));
+  const runSecs = Math.max(14, padded.length * 5);
   return (
     <div className="mb-5 w-full min-w-0 max-w-full overflow-hidden rounded-lg border border-white/10 bg-black/30 py-1.5 font-mono text-[10px] tracking-[0.12em] text-white/50" aria-label="Latest lock-ins">
       {/* two copies so the loop is seamless */}
-      <div className="ticker-run inline-flex whitespace-nowrap" style={{ animationDuration: `${Math.max(14, recent.length * 5)}s` }}>
+      <div className="ticker-run inline-flex whitespace-nowrap" style={{ animationDuration: `${runSecs}s` }}>
         <span>{items}</span>
         <span aria-hidden>{items}</span>
       </div>
