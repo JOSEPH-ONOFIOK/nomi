@@ -304,7 +304,7 @@ function SpotsBar({ spots }: { spots: Spots }) {
           )}
         </span>
         <span className="text-white/40">
-          MINT: <span className="text-lime">{site.mintDate}</span> · <span className="text-lime">{site.mintPrice}</span> · {site.mintVenue.toUpperCase()}
+          MINT: <span className="text-lime">{site.mintDate}</span>{site.mintPrice.toUpperCase() !== "TBA" && <> · <span className="text-lime">{site.mintPrice}</span></>} · {site.mintVenue.toUpperCase()}
         </span>
       </div>
       <div

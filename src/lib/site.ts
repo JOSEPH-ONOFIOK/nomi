@@ -11,7 +11,7 @@ export const site = {
   // fall back to the profile and to "any post tagging us".
   pinnedPost: "", // the old post was on the suspended account: add the new one here
   // A notice shown under the nav on every page. Empty string hides it.
-  notice: "Nyro on BNB mints on OpenSea · Date TBA · $1 · Supply TBA",
+  notice: "Nyro on BNB · Coming to OpenSea · 13th Dec · 3PM UTC",
   // Explorer List size: the first this-many people to finish every task
   // get a numbered spot (#0001, #0002, …). After that, the waitlist.
   listCap: 1000,
@@ -19,8 +19,8 @@ export const site = {
   // waitlist (W#0001, W#0002, …) instead. After that, registration closes.
   waitlistCap: 1000,
   // The mint, shown beside the spots bar
-  mintDate: "TBA",
-  mintPrice: "$1",
+  mintDate: "13 DEC · 3PM UTC",
+  mintPrice: "TBA",
   mintSupply: "TBA",
   mintVenue: "OpenSea on BNB",
   // Check the reply link people paste in step 3 against X: that the post is theirs,
