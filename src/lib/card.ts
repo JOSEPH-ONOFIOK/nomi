@@ -64,7 +64,7 @@ export async function downloadSignalCard(handle: string) {
   // header
   ctx.fillStyle = "#3ef2ff";
   ctx.font = `700 22px ${mono}`;
-  ctx.fillText(`● NŌMI-TALK · CH ${transmission.id} · ${transmission.frequency.toFixed(1)} MHz`, 60, 70);
+  ctx.fillText(`● NYRO-TALK · CH ${transmission.id} · ${transmission.frequency.toFixed(1)} MHz`, 60, 70);
   ctx.textAlign = "right";
   ctx.fillStyle = "#ff3df0";
   ctx.fillText(`DECODED BY @${handle.toUpperCase()}`, W - 60, 70);
@@ -102,10 +102,10 @@ export async function downloadSignalCard(handle: string) {
   ctx.font = `400 46px ${comic}`;
   ctx.fillText("Something out there is calling.", 60, H - 52);
   await drawLogo(ctx, W - 100, H - 70, 44);
-  return save(c, `nomi-transmission-${transmission.id}-${handle}.png`);
+  return save(c, `nyro-transmission-${transmission.id}-${handle}.png`);
 }
 
-/** The crew Nōmi on someone's Explorer card: picked from their handle, so always the same one. */
+/** The crew Nyro on someone's Explorer card: picked from their handle, so always the same one. */
 export function cardNomi(handle: string) {
   let h = 2166136261;
   for (const ch of handle.toLowerCase()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
@@ -118,7 +118,7 @@ async function renderExplorerCard(handle: string) {
   drawSpace(ctx);
   const n = cardNomi(handle);
 
-  // the crew Nōmi, on a glowing screen
+  // the crew Nyro, on a glowing screen
   const S = 470, sx = 70, sy = (H - S) / 2;
   const art = await loadImage(n.img);
   ctx.save();
@@ -154,29 +154,29 @@ async function renderExplorerCard(handle: string) {
 
   ctx.font = `400 52px ${comic}`;
   ctx.strokeText("answered the signal.", tx, 345, tw);
-  ctx.fillStyle = "#aaff00"; ctx.fillText("answered the signal.", tx, 345, tw);
+  ctx.fillStyle = "#f0b90b"; ctx.fillText("answered the signal.", tx, 345, tw);
 
   ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.font = `400 24px ${mono}`;
   ctx.fillText(`Signal partner: ${n.name}, ${n.cls}.`, tx, 410, tw);
 
   // footer
   ctx.fillStyle = "#ff3df0"; ctx.font = `700 22px ${mono}`;
-  ctx.fillText(`ORIGIN: PAST THE VEIL · ${X_HANDLE || "NŌMI"}`, tx, H - 150, tw);
+  ctx.fillText(`ORIGIN: PAST THE VEIL · ${X_HANDLE || "NYRO"}`, tx, H - 150, tw);
   await drawLogo(ctx, tx + 40, H - 85, 40);
   ctx.fillStyle = "#ffffff"; ctx.font = `400 34px ${comic}`;
-  ctx.fillText("Nōmi", tx + 96, H - 73);
+  ctx.fillText("Nyro", tx + 96, H - 73);
   return c;
 }
 
 export async function downloadExplorerCard(handle: string) {
-  return save(await renderExplorerCard(handle), `nomi-explorer-${handle}.png`);
+  return save(await renderExplorerCard(handle), `nyro-explorer-${handle}.png`);
 }
 
 /** The card as a PNG file, for the phone's share sheet. */
 export async function explorerCardFile(handle: string) {
   const c = await renderExplorerCard(handle);
   const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/png"));
-  return blob ? new File([blob], `nomi-explorer-${handle}.png`, { type: "image/png" }) : null;
+  return blob ? new File([blob], `nyro-explorer-${handle}.png`, { type: "image/png" }) : null;
 }
 
 /** Can this browser share an image file straight into another app (e.g. X)? */

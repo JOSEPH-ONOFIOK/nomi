@@ -15,8 +15,8 @@ export const metadata: Metadata = {
   title: `${site.name} — ${site.tagline}`,
   description: site.description,
   icons: { icon: "/art/logo.png" },
-  openGraph: { title: site.name, description: site.description, images: ["/art/banner.png"] },
-  twitter: { card: "summary_large_image", title: site.name, description: site.description, images: ["/art/banner.png"] },
+  openGraph: { title: site.name, description: site.description, images: ["/art/banner.jpg"] },
+  twitter: { card: "summary_large_image", title: site.name, description: site.description, images: ["/art/banner.jpg"] },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -8,7 +8,7 @@ const CYCLE_MS = 4500;
 const freq = (i: number) => (212.4 + i * 97.3).toFixed(1);
 const optimized = (src: string) => `/_next/image?url=${encodeURIComponent(src)}&w=828&q=75`;
 
-// The crew as a signal scanner: one Nōmi on the big holo screen at a time,
+// The crew as a signal scanner: one Nyro on the big holo screen at a time,
 // switching with a glitch. It cycles on its own (paused on hover) and the
 // channel buttons tune straight to anyone.
 export default function CrewScanner() {
@@ -30,7 +30,7 @@ export default function CrewScanner() {
       <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
         <p className="font-mono text-xs tracking-[0.25em] text-cyan">CREW // 5 SIGNALS LOCKED</p>
         <h2 className="comic mt-3 text-4xl sm:text-6xl">
-          <span className="glitch" data-text="Meet the Nōmi.">Meet the Nōmi.</span>
+          <span className="glitch" data-text="Meet the Nyro.">Meet the Nyro.</span>
         </h2>
       </div>
 

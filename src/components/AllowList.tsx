@@ -22,7 +22,7 @@ const TASK_INFO = [
 ];
 
 // One colour per task, in TASK_ORDER
-const HUES = ["#3ef2ff", "#ff3df0", "#aaff00", "#7b5cff", "#f2d43a"];
+const HUES = ["#3ef2ff", "#ff3df0", "#f0b90b", "#7b5cff", "#ff8a3d"];
 
 const openX = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
 const intent = (path: string, params: Record<string, string>) => `https://x.com/intent/${path}?${new URLSearchParams(params)}`;
@@ -210,7 +210,7 @@ function LockInConfirm() {
           setBusy(false);
           if (r.error) setError(r.error);
         }}
-        className="fx-btn ink mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-lime px-6 py-3 font-display text-lg text-black shadow-[0_0_24px_#aaff0066] transition hover:shadow-[0_0_36px_#aaff00] disabled:opacity-35 disabled:shadow-none sm:w-auto"
+        className="fx-btn ink mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-lime px-6 py-3 font-display text-lg text-black shadow-[0_0_24px_#f0b90b66] transition hover:shadow-[0_0_36px_#f0b90b] disabled:opacity-35 disabled:shadow-none sm:w-auto"
       >
         {busy ? "Locking in…" : <><LuLock /> Lock me in</>}
       </button>
@@ -285,11 +285,11 @@ function SpotsBar({ spots }: { spots: Spots }) {
   // Urgency: cyan (amber on the waitlist), then amber under 20% left, then pink and flashing under 5%
   const last = !full && left <= Math.ceil(cap * 0.05);
   const low = !full && left <= Math.ceil(cap * 0.2);
-  const col = full || last ? "#ff3df0" : low || onWait ? "#f2d43a" : "#3ef2ff";
+  const col = full || last ? "#ff3df0" : low || onWait ? "#ff8a3d" : "#3ef2ff";
   return (
     <div className="mb-4">
       {onWait && (
-        <p className="mb-2 rounded-lg border border-[#f2d43a]/50 bg-[#f2d43a]/[.07] px-3 py-1.5 text-center font-mono text-[10px] tracking-[0.18em] text-[#f2d43a]">
+        <p className="mb-2 rounded-lg border border-[#ff8a3d]/50 bg-[#ff8a3d]/[.07] px-3 py-1.5 text-center font-mono text-[10px] tracking-[0.18em] text-[#ff8a3d]">
           {full ? <>THE LIST AND THE WAITLIST ARE FULL</> : <>ALL {fmt(spots.cap)} LIST SPOTS CLAIMED · THE WAITLIST IS OPEN</>}
         </p>
       )}
@@ -304,7 +304,7 @@ function SpotsBar({ spots }: { spots: Spots }) {
           )}
         </span>
         <span className="text-white/40">
-          MINT DATE: <span className="text-lime">{site.mintDate}</span>
+          MINT: <span className="text-lime">{site.mintDate}</span> · <span className="text-lime">{site.mintPrice}</span> · {site.mintVenue.toUpperCase()}
         </span>
       </div>
       <div
@@ -327,7 +327,7 @@ function SpotsBar({ spots }: { spots: Spots }) {
       {!full && (
         <p className="mt-1.5 flex flex-wrap items-center justify-end gap-x-2 font-mono text-[10px] tracking-[0.2em] text-white/35">
           {last && <span className="blink rounded bg-magenta px-1.5 py-0.5 font-bold text-black">LAST {fmt(left)} {noun}</span>}
-          {low && !last && <span className="font-bold text-[#f2d43a]">FILLING UP ·</span>}
+          {low && !last && <span className="font-bold text-[#ff8a3d]">FILLING UP ·</span>}
           <span>
             {fmt(left)} LEFT · {onWait ? `FINISH ALL ${TASK_ORDER.length} TASKS FOR A WAITLIST NUMBER` : `FIRST TO FINISH ALL ${TASK_ORDER.length} GET A NUMBER`}
           </span>
@@ -342,9 +342,9 @@ function LockTicker({ recent }: { recent: { handle: string; spot: number; at: nu
   if (!recent.length) return null;
   const items = recent.map((r) => (
     <span key={`${r.handle}-${r.spot}`} className="mx-4 inline-flex items-center gap-1.5">
-      <span className="h-1.5 w-1.5 rounded-full bg-lime shadow-[0_0_6px_#aaff00]" />
+      <span className="h-1.5 w-1.5 rounded-full bg-lime shadow-[0_0_6px_#f0b90b]" />
       <span className="text-white/80">@{r.handle}</span> {r.wait ? "joined the waitlist" : "locked in"}{" "}
-      <span className={`font-bold ${r.wait ? "text-[#f2d43a]" : "text-lime"}`}>{r.wait ? waitLabel(r.spot) : spotLabel(r.spot)}</span>
+      <span className={`font-bold ${r.wait ? "text-[#ff8a3d]" : "text-lime"}`}>{r.wait ? waitLabel(r.spot) : spotLabel(r.spot)}</span>
       <span className="text-white/30">· {ago(r.at)}</span>
     </span>
   ));
@@ -550,7 +550,7 @@ export default function AllowList() {
                   </>
                 ) : entry.wait ? (
                   <>
-                    <span className="ml-2 rounded-md bg-[#f2d43a] px-1.5 py-0.5 font-bold text-black">{waitLabel(entry.wait)}</span>
+                    <span className="ml-2 rounded-md bg-[#ff8a3d] px-1.5 py-0.5 font-bold text-black">{waitLabel(entry.wait)}</span>
                     <StatusBadge entry={entry} />
                   </>
                 ) : pending ? (
@@ -720,7 +720,7 @@ export default function AllowList() {
                       </button>
                     </div>
                     <InviteLink handle={entry.handle} count={referrals} />
-                    <p className="mt-4 rounded-xl border-2 border-[#f2d43a]/60 bg-[#f2d43a]/[.07] px-3 py-2 text-sm text-[#f2d43a]">
+                    <p className="mt-4 rounded-xl border-2 border-[#ff8a3d]/60 bg-[#ff8a3d]/[.07] px-3 py-2 text-sm text-[#ff8a3d]">
                       <LuEye className="inline-block align-[-0.15em]" /> <b>We&apos;re watching.</b> Lock in without posting your card and tagging {X_HANDLE || "us"}, and your spot is gone.
                     </p>
                     <LockInConfirm />
@@ -731,10 +731,10 @@ export default function AllowList() {
             )}
 
             {complete && entry.wait && !entry.spot && (
-              <div className="pop-in mt-6 flex flex-col items-center gap-3 rounded-2xl border-2 border-[#f2d43a] bg-[#f2d43a]/10 p-6 text-center shadow-[0_0_40px_#f2d43a44]">
-                <Image src="/art/logo.png" alt="" width={56} height={56} className="rounded-full border-[3px] border-black shadow-[0_0_20px_#f2d43a]" />
-                <p className="font-mono text-[11px] tracking-[0.3em] text-[#f2d43a]">EXPLORER WAITLIST</p>
-                <p className="comic text-6xl leading-none text-[#f2d43a] sm:text-7xl" style={{ textShadow: "0 0 24px #f2d43a88" }}>{waitLabel(entry.wait)}</p>
+              <div className="pop-in mt-6 flex flex-col items-center gap-3 rounded-2xl border-2 border-[#ff8a3d] bg-[#ff8a3d]/10 p-6 text-center shadow-[0_0_40px_#ff8a3d44]">
+                <Image src="/art/logo.png" alt="" width={56} height={56} className="rounded-full border-[3px] border-black shadow-[0_0_20px_#ff8a3d]" />
+                <p className="font-mono text-[11px] tracking-[0.3em] text-[#ff8a3d]">EXPLORER WAITLIST</p>
+                <p className="comic text-6xl leading-none text-[#ff8a3d] sm:text-7xl" style={{ textShadow: "0 0 24px #ff8a3d88" }}>{waitLabel(entry.wait)}</p>
                 <p className="comic text-2xl">You&apos;re on the waitlist, @{entry.handle}.</p>
                 <p className="max-w-sm text-sm text-white/60">The {fmt(spots?.cap ?? site.listCap)} list spots went first. If spots open up, the waitlist moves up in order.</p>
                 <p className="rounded-full border px-3 py-1 font-mono text-[11px] tracking-[0.2em]" style={{ color: APP_STATUS[appStatus(entry)].color, borderColor: APP_STATUS[appStatus(entry)].color }}>
@@ -747,12 +747,12 @@ export default function AllowList() {
             )}
 
             {complete && (entry.spot || !spots) && (
-              <div className="pop-in mt-6 flex flex-col items-center gap-3 rounded-2xl border-2 border-lime bg-lime/10 p-6 text-center shadow-[0_0_40px_#aaff0044]">
-                <Image src="/art/logo.png" alt="" width={56} height={56} className="rounded-full border-[3px] border-black shadow-[0_0_20px_#aaff00]" />
+              <div className="pop-in mt-6 flex flex-col items-center gap-3 rounded-2xl border-2 border-lime bg-lime/10 p-6 text-center shadow-[0_0_40px_#f0b90b44]">
+                <Image src="/art/logo.png" alt="" width={56} height={56} className="rounded-full border-[3px] border-black shadow-[0_0_20px_#f0b90b]" />
                 {entry.spot && (
                   <>
                     <p className="font-mono text-[11px] tracking-[0.3em] text-lime">EXPLORER LIST · SPOT</p>
-                    <p className="comic text-6xl leading-none text-lime sm:text-7xl" style={{ textShadow: "0 0 24px #aaff0088" }}>{spotLabel(entry.spot)}</p>
+                    <p className="comic text-6xl leading-none text-lime sm:text-7xl" style={{ textShadow: "0 0 24px #f0b90b88" }}>{spotLabel(entry.spot)}</p>
                   </>
                 )}
                 <p className="comic text-2xl">You&apos;re on the list, @{entry.handle}.</p>

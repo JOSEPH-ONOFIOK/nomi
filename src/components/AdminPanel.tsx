@@ -235,13 +235,13 @@ function Row({ e, checked, onCheck, onDecide, busy }: { e: AdminEntry; checked: 
       <input type="checkbox" checked={checked} onChange={onCheck} aria-label={`Select @${e.handle}`} className="row-span-2 mt-1 h-4 w-4 accent-cyan md:row-span-1 md:mt-0" />
 
       {/* spot */}
-      <div className="hidden font-display text-lg text-lime md:block">{e.spot ? spotLabel(e.spot) : e.wait ? <span className="text-base text-[#f2d43a]">{waitLabel(e.wait)}</span> : <span className="font-mono text-xs text-white/25">—</span>}</div>
+      <div className="hidden font-display text-lg text-lime md:block">{e.spot ? spotLabel(e.spot) : e.wait ? <span className="text-base text-[#ff8a3d]">{waitLabel(e.wait)}</span> : <span className="font-mono text-xs text-white/25">—</span>}</div>
 
       {/* who */}
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           {e.spot && <span className="font-display text-lime md:hidden">{spotLabel(e.spot)}</span>}
-          {!e.spot && e.wait && <span className="font-display text-[#f2d43a] md:hidden">{waitLabel(e.wait)}</span>}
+          {!e.spot && e.wait && <span className="font-display text-[#ff8a3d] md:hidden">{waitLabel(e.wait)}</span>}
           <a href={`https://x.com/${e.handle}`} target="_blank" rel="noreferrer" className="truncate font-display text-lg hover:text-cyan">@{e.handle}</a>
           <span className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] tracking-[0.12em] ${STAGE[stage].cls}`}>{STAGE[stage].label.toUpperCase()}</span>
           {complete && !e.spot && !e.wait && <span className="rounded-md border border-magenta/50 px-1.5 py-0.5 font-mono text-[10px] text-magenta">NO SPOT</span>}
@@ -259,7 +259,7 @@ function Row({ e, checked, onCheck, onDecide, busy }: { e: AdminEntry; checked: 
           </p>
         )}
         {e.sameNetwork.length > 0 && (
-          <p className="mt-1 font-mono text-[10px] text-[#f2d43a]" title="Added their wallet from the same network: could be bots, or just people sharing Wi-Fi">
+          <p className="mt-1 font-mono text-[10px] text-[#ff8a3d]" title="Added their wallet from the same network: could be bots, or just people sharing Wi-Fi">
             <LuTriangleAlert className="inline-block align-[-0.15em]" /> same network as {e.sameNetwork.slice(0, 3).map((h) => `@${h}`).join(", ")}
             {e.sameNetwork.length > 3 ? ` +${e.sameNetwork.length - 3}` : ""}
           </p>
@@ -269,7 +269,7 @@ function Row({ e, checked, onCheck, onDecide, busy }: { e: AdminEntry; checked: 
       {/* tasks */}
       <div className="col-start-2 flex items-center gap-1.5 md:col-start-auto" aria-label={`${TASK_ORDER.filter((t) => e.done[t]).length} of ${TASK_ORDER.length} tasks done`}>
         {TASK_ORDER.map((t) => (
-          <span key={t} title={`${TASK_NAMES[t]}: ${e.done[t] ? "done" : "not yet"}`} className={`h-3 w-3 rounded-sm border ${e.done[t] ? "border-lime bg-lime shadow-[0_0_6px_#aaff00]" : "border-white/20"}`} />
+          <span key={t} title={`${TASK_NAMES[t]}: ${e.done[t] ? "done" : "not yet"}`} className={`h-3 w-3 rounded-sm border ${e.done[t] ? "border-lime bg-lime shadow-[0_0_6px_#f0b90b]" : "border-white/20"}`} />
         ))}
         {e.tagLink && (
           <a href={e.tagLink} target="_blank" rel="noreferrer" className="ml-1 whitespace-nowrap font-mono text-[10px] text-cyan hover:underline" title={e.unchecked?.includes("tag") ? "Not checked against X: open it to confirm" : "Checked against X"}>
@@ -281,7 +281,7 @@ function Row({ e, checked, onCheck, onDecide, busy }: { e: AdminEntry; checked: 
             card <LuArrowUpRight className="inline-block align-[-0.15em]" />
           </a>
         )}
-        {!!e.unchecked?.length && <span className="ml-1 rounded border border-[#f2d43a]/60 px-1 font-mono text-[9px] tracking-[0.1em] text-[#f2d43a]">UNCHECKED</span>}
+        {!!e.unchecked?.length && <span className="ml-1 rounded border border-[#ff8a3d]/60 px-1 font-mono text-[9px] tracking-[0.1em] text-[#ff8a3d]">UNCHECKED</span>}
       </div>
 
       {/* wallet */}

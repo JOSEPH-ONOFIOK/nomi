@@ -8,7 +8,7 @@
   --color-cyan: #3ef2ff;
   --color-magenta: #ff3df0;
   --color-violet: #7b5cff;
-  --color-lime: #aaff00;
+  --color-lime: #f0b90b;
   --color-scarf: #ff5a45;
   --color-cream: #f4eedc;
   --font-sans: var(--font-body);
@@ -38,7 +38,7 @@ body::after {
 .nebula-a { width: 70vmax; height: 50vmax; left: -20vmax; top: -15vmax; background: radial-gradient(closest-side, #5b2bd2aa, #2a1a6b55 55%, transparent); animation: neb 60s ease-in-out infinite alternate; }
 .nebula-b { width: 60vmax; height: 45vmax; right: -25vmax; top: 10vh; background: radial-gradient(closest-side, #c21fb088, #5a1a6b44 55%, transparent); animation: neb 75s ease-in-out infinite alternate-reverse; }
 .nebula-c { width: 55vmax; height: 40vmax; left: 10vw; bottom: -20vmax; background: radial-gradient(closest-side, #0e7fa088, #0b4a6b44 55%, transparent); animation: neb 90s ease-in-out infinite alternate; }
-.nebula-d { width: 30vmax; height: 22vmax; left: 45vw; top: 35vh; background: radial-gradient(closest-side, #aaff0022, transparent); animation: neb 50s ease-in-out infinite alternate-reverse; }
+.nebula-d { width: 30vmax; height: 22vmax; left: 45vw; top: 35vh; background: radial-gradient(closest-side, #f0b90b22, transparent); animation: neb 50s ease-in-out infinite alternate-reverse; }
 @keyframes neb { from { transform: translate(0, 0) scale(1) rotate(0deg); } to { transform: translate(6vw, 4vh) scale(1.15) rotate(12deg); } }
 .wave-run { stroke-dasharray: 14 8; animation: waveRun 1.6s linear infinite; }
 @keyframes waveRun { to { stroke-dashoffset: -44; } }
@@ -61,7 +61,7 @@ body::after {
 .ink { border: 3px solid var(--color-ink); }
 .glow-cyan { box-shadow: 0 0 0 3px #000, 0 0 24px #3ef2ff55, inset 0 0 18px #3ef2ff22; }
 .glow-magenta { box-shadow: 0 0 0 3px #000, 0 0 24px #ff3df055, inset 0 0 18px #ff3df022; }
-.glow-lime { box-shadow: 0 0 0 3px #000, 0 0 26px #aaff0066; }
+.glow-lime { box-shadow: 0 0 0 3px #000, 0 0 26px #f0b90b66; }
 
 .comic {
   font-family: var(--font-comic);
@@ -138,16 +138,16 @@ body::after {
 @keyframes breathe { 50% { transform: scale(1.035); filter: brightness(1.15); } }
 
 /* signal tear divider */
-.tear { background: repeating-linear-gradient(90deg, #3ef2ff 0 30px, transparent 30px 44px, #ff3df0 44px 58px, transparent 58px 90px, #aaff00 90px 98px, transparent 98px 160px); animation: tear 1.6s steps(6) infinite; }
+.tear { background: repeating-linear-gradient(90deg, #3ef2ff 0 30px, transparent 30px 44px, #ff3df0 44px 58px, transparent 58px 90px, #f0b90b 90px 98px, transparent 98px 160px); animation: tear 1.6s steps(6) infinite; }
 @keyframes tear { 0% { background-position: 0 0; opacity: .9; } 30% { background-position: 210px 0; opacity: .3; } 60% { background-position: -90px 0; opacity: .8; } 100% { background-position: 400px 0; opacity: .5; } }
 
 /* misc motion */
 .wiggle { animation: wiggle 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
 .wiggle-fast { animation: wiggle .35s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes wiggle { 25% { transform: rotate(-7deg); } 75% { transform: rotate(6deg); } }
-.board-scroll { scrollbar-width: thin; scrollbar-color: #aaff0088 transparent; mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
+.board-scroll { scrollbar-width: thin; scrollbar-color: #f0b90b88 transparent; mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
 .board-scroll::-webkit-scrollbar { width: 5px; }
-.board-scroll::-webkit-scrollbar-thumb { background: #aaff0088; border-radius: 9px; }
+.board-scroll::-webkit-scrollbar-thumb { background: #f0b90b88; border-radius: 9px; }
 .ticker-run { animation: ticker linear infinite; }
 .ticker-run:hover { animation-play-state: paused; }
 @keyframes ticker { to { transform: translateX(-50%); } }
@@ -244,7 +244,7 @@ input[type="range"].dial:focus-visible { outline: 2px dashed #3ef2ff; outline-of
 @keyframes fxGlitch {
   0% { text-shadow: 2px 0 #3ef2ff, -2px 0 #ff3df0; translate: 1px 0; }
   25% { text-shadow: -3px 0 #3ef2ff, 3px 0 #ff3df0; translate: -2px 0; }
-  50% { text-shadow: 1px 0 #aaff00, -1px 0 #ff3df0; translate: 1px 0; }
+  50% { text-shadow: 1px 0 #f0b90b, -1px 0 #ff3df0; translate: 1px 0; }
   75% { text-shadow: -1px 0 #3ef2ff, 2px 0 #ff3df0; translate: 0 0; }
   100% { text-shadow: none; translate: 0 0; }
 }
@@ -253,7 +253,7 @@ input[type="range"].dial:focus-visible { outline: 2px dashed #3ef2ff; outline-of
 /* a neon underline that draws in from the left and out to the right */
 .fx-link {
   position: relative; display: inline-block; padding-bottom: 3px;
-  background: linear-gradient(90deg, #3ef2ff, #ff3df0, #aaff00) left bottom / 0% 2px no-repeat;
+  background: linear-gradient(90deg, #3ef2ff, #ff3df0, #f0b90b) left bottom / 0% 2px no-repeat;
   transition: background-size .35s cubic-bezier(.2,.7,.2,1), color .2s, text-shadow .2s;
 }
 .fx-link:is(:hover, :focus-visible) { background-size: 100% 2px; text-shadow: 0 0 12px currentColor; }
@@ -261,7 +261,7 @@ input[type="range"].dial:focus-visible { outline: 2px dashed #3ef2ff; outline-of
 
 /* logo: a little antenna wiggle + glow */
 .fx-logo img { transition: transform .3s cubic-bezier(.3,1.7,.5,1), box-shadow .3s; }
-.fx-logo:hover img { transform: rotate(-12deg) scale(1.08); box-shadow: 0 0 22px #aaff00; }
+.fx-logo:hover img { transform: rotate(-12deg) scale(1.08); box-shadow: 0 0 22px #f0b90b; }
 
 /* ---------- lock-in (list complete) ---------- */
 .li-root { cursor: pointer; }
@@ -341,7 +341,7 @@ input[type="range"].dial:focus-visible { outline: 2px dashed #3ef2ff; outline-of
 }
 .decode-intro.decode-done { display: none; }
 .decode-fill { background: #3ef2ff; box-shadow: 0 0 14px #3ef2ff; }
-.decode-fill.decode-fill-locked { background: #aaff00; box-shadow: 0 0 14px #aaff00; }
+.decode-fill.decode-fill-locked { background: #f0b90b; box-shadow: 0 0 14px #f0b90b; }
 .decode-line { background: linear-gradient(90deg, transparent, #3ef2ff, #fff, #ff3df0, transparent); box-shadow: 0 0 24px #3ef2ff; opacity: 0; }
 .decode-leave .decode-line { animation: decodeLine .5s ease-out forwards; }
 @keyframes decodeLine { 0% { opacity: 0; } 40% { opacity: 1; transform: translateY(-50%) scaleX(1); } 100% { opacity: 0; transform: translateY(-50%) scaleX(.2); } }

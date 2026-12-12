@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 
-const SRC = "/art/banner.png";
+const SRC = "/art/banner.jpg";
 const GLITCH_URL = `url(/_next/image?url=${encodeURIComponent(SRC)}&w=1920&q=75)`;
 
 // Glowing gadgets in the art (percent of the banner): shoulder light, eyepiece, magnifier.
@@ -37,7 +37,7 @@ export default function HeroBanner() {
       <div className="veil-open veil-fade relative aspect-[4/5] w-full overflow-hidden sm:aspect-[16/9] lg:aspect-[3/1] lg:min-h-[480px]">
         {/* the art, drifting with the pointer */}
         <div className="absolute -inset-[3%]" style={{ transform: "translate(calc(var(--px) * -1.2%), calc(var(--py) * -1.6%))", transition: "transform .25s ease-out" }}>
-          <Image src={SRC} alt="Three Nōmi explorers, the Digger, the Seeker and the Scout, looking back at you through the Veil" fill priority sizes="(min-width:1024px) 100vw, (min-width:640px) 180vw, 260vw" className="object-cover object-[50%_30%]" />
+          <Image src={SRC} alt="Three Nyro explorers, the Digger, the Seeker and the Scout, looking back at you through the Veil" fill priority sizes="(min-width:1024px) 100vw, (min-width:640px) 180vw, 260vw" className="object-cover object-[50%_30%]" />
           {GLOWS.map((g) => (
             <span key={g.x} className="gadget absolute rounded-full" style={{ left: `${g.x}%`, top: `${g.y}%`, width: `${g.s}%`, aspectRatio: "1", background: `radial-gradient(circle, ${g.c}cc, ${g.c}33 40%, transparent 70%)`, animationDelay: g.d }} />
           ))}

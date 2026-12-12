@@ -22,6 +22,6 @@ export async function GET(req: Request) {
   const header = Object.keys(rows[0] ?? signupRow({ handle: "", createdAt: 0, updatedAt: 0, done: {} }));
   const lines = rows.map((r) => Object.values(r).map(cell).join(","));
   return new Response([header.join(","), ...lines].join("\n"), {
-    headers: { "Content-Type": "text/csv", "Content-Disposition": 'attachment; filename="nomi-allowlist.csv"' },
+    headers: { "Content-Type": "text/csv", "Content-Disposition": 'attachment; filename="nyro-allowlist.csv"' },
   });
 }

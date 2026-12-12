@@ -129,7 +129,7 @@ export default function Transmission() {
       // wave
       const mid = h / 2;
       const amp = h * 0.32;
-      const col = clean > 0.95 ? "#aaff00" : "#3ef2ff";
+      const col = clean > 0.95 ? "#f0b90b" : "#3ef2ff";
       ctx.beginPath();
       for (let x = 0; x <= w; x += 3) {
         const p = x / w;
@@ -196,7 +196,7 @@ export default function Transmission() {
         className={`pointer-events-none absolute left-1/2 top-[38%] -z-0 aspect-square w-[140%] -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-1000 ${live ? "scale-100 opacity-100" : "scale-50 opacity-0"}`}
         aria-hidden
       >
-        <div className="spin absolute inset-0 rounded-full blur-[1px]" style={{ animationDuration: "6s", background: "conic-gradient(#3ef2ff,#7b5cff,#ff3df0,#aaff00,#3ef2ff)", WebkitMask: "radial-gradient(circle, transparent 60%, #000 61%, #000 66%, transparent 67%)", mask: "radial-gradient(circle, transparent 60%, #000 61%, #000 66%, transparent 67%)" }} />
+        <div className="spin absolute inset-0 rounded-full blur-[1px]" style={{ animationDuration: "6s", background: "conic-gradient(#3ef2ff,#7b5cff,#ff3df0,#f0b90b,#3ef2ff)", WebkitMask: "radial-gradient(circle, transparent 60%, #000 61%, #000 66%, transparent 67%)", mask: "radial-gradient(circle, transparent 60%, #000 61%, #000 66%, transparent 67%)" }} />
         <div className="absolute inset-[16%] rounded-full bg-[radial-gradient(circle,#7b5cff44,transparent_70%)] blur-xl" />
       </div>
 
@@ -204,7 +204,7 @@ export default function Transmission() {
       <div className="relative ml-auto mr-14 h-20 w-4">
         <div className={`absolute inset-0 ${live ? "wiggle-fast" : "wiggle"}`}>
           <div className="mx-auto h-full w-3 rounded-t-full border-[3px] border-black bg-[#2a2550]" />
-          <div className={`absolute -left-2.5 -top-4 h-9 w-9 rounded-full border-[3px] border-black ${live ? "bg-lime shadow-[0_0_22px_#aaff00]" : "bg-magenta shadow-[0_0_18px_#ff3df0] blink"}`} />
+          <div className={`absolute -left-2.5 -top-4 h-9 w-9 rounded-full border-[3px] border-black ${live ? "bg-lime shadow-[0_0_22px_#f0b90b]" : "bg-magenta shadow-[0_0_18px_#ff3df0] blink"}`} />
         </div>
       </div>
 
@@ -215,7 +215,7 @@ export default function Transmission() {
           <div className="grid grid-cols-8 gap-1.5" aria-hidden>
             {Array.from({ length: 16 }).map((_, i) => <span key={i} className="h-2 w-2 rounded-full bg-black shadow-[inset_0_0_0_1px_#3ef2ff33]" />)}
           </div>
-          <span className="font-mono text-[11px] tracking-[0.2em] text-white/50">NŌMI-TALK · CH {transmission.id}</span>
+          <span className="font-mono text-[11px] tracking-[0.2em] text-white/50">NYRO-TALK · CH {transmission.id}</span>
         </div>
 
         {/* screen */}

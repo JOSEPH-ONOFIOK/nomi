@@ -2,24 +2,27 @@
 // Names, classes and lore marked PLACEHOLDER are suggestions — swap in the real ones.
 
 export const site = {
-  name: "Nōmi",
+  name: "Nyro",
   tagline: "Something out there is calling.",
   description:
-    "Nōmi is a universe of explorers, lost worlds and strange signals. Join the Explorer List, decode the transmissions and collect what you find.",
-  x: "https://x.com/nomisignals",
+    "Nyro is the latest BNB mascot: a universe of explorers, lost worlds and strange signals. Join the Explorer List, decode the transmissions and collect what you find.",
+  x: "https://x.com/nyronbnb",
   // The allowlist's pinned post (like, repost, reply). Empty until it's up: steps 2–3 then
   // fall back to the profile and to "any post tagging us".
-  pinnedPost: "https://x.com/nomisignals/status/2129289771709054991",
-  // Explorer List size: the first this-many people to finish every task
-  // get a numbered spot (#0001, #0002, …). After that the list closes.
+  pinnedPost: "", // the old post was on the suspended account: add the new one here
   // A notice shown under the nav on every page. Empty string hides it.
-  notice: "Our X account was suspended. We'll be back soon. Stay tuned.",
+  notice: "Nyro on BNB mints on OpenSea · Sat, Dec 12 · $1 · Supply TBA",
+  // Explorer List size: the first this-many people to finish every task
+  // get a numbered spot (#0001, #0002, …). After that, the waitlist.
   listCap: 1000,
   // Once the list is full, the next people to finish every task join the
   // waitlist (W#0001, W#0002, …) instead. After that, registration closes.
   waitlistCap: 1000,
-  // Shown beside the spots bar. Put the date here once it's set, e.g. "MARCH 14".
-  mintDate: "TBA",
+  // The mint, shown beside the spots bar
+  mintDate: "SAT, DEC 12",
+  mintPrice: "$1",
+  mintSupply: "TBA",
+  mintVenue: "OpenSea on BNB",
   // Check the reply link people paste in step 3 against X: that the post is theirs,
   // replies to the pinned post and tags a friend. (Step 5 has no link: people
   // confirm they posted their card, and the team reviews the posts.)
@@ -69,14 +72,14 @@ export type Nomi = {
 // PLACEHOLDER names/classes — the art is real, the names are suggestions.
 export const nomis: Nomi[] = [
   { img: "/art/n-shades.png", name: "Glitch", spotted: "near the old relay tower", cls: "Signal Runner", line: "Sees frequencies nobody else can. Never takes the shades off.", accent: "#b6ff00" },
-  { img: "/art/n-tired.png", name: "Unit 404", spotted: "asleep in the archive, again", cls: "Archivist", line: "Logs every discovery. Tired. Going again anyway.", accent: "#f2d43a" },
+  { img: "/art/n-tired.png", name: "Unit 404", spotted: "asleep in the archive, again", cls: "Archivist", line: "Logs every discovery. Tired. Going again anyway.", accent: "#ff8a3d" },
   { img: "/art/n-cyber.png", name: "Vex", spotted: "3km past the tree line", cls: "Scout", line: "Goes first into the dark. Comes back with coordinates.", accent: "#3ef2ff" },
   { img: "/art/n-nerd.png", name: "Pip", spotted: "arguing with a star chart", cls: "Theorist", line: "Has a theory about the map. Has a theory about everything.", accent: "#ff6b5e" },
   { img: "/art/n-shift.png", name: "Gus", spotted: "behind the diner counter", cls: "Outpost Crew", line: "Runs the only diner past the Veil. Hears all the rumours.", accent: "#e2302a" },
 ];
 
 export const roadmap = [
-  { phase: "01", place: "Base Camp", title: "Establish the identity", items: ["Nōmi universe & lore", "Character classes & traits", "Brand identity", "This website", "The first transmission"], now: true },
+  { phase: "01", place: "Base Camp", title: "Establish the identity", items: ["Nyro universe & lore", "Character classes & traits", "Brand identity", "This website", "The first transmission"], now: true },
   { phase: "02", place: "The Map Room", title: "Build the experience", items: ["Interactive universe map", "Signal discovery system", "Explorer profiles", "Memory archive", "First playable story"] },
   { phase: "03", place: "The Gathering", title: "Community & expansion", items: ["Exploration events", "Collaborative discoveries", "New characters & worlds", "Achievements", "Moderated lore contributions"] },
   { phase: "04", place: "The Vault", title: "Digital collectibles", items: ["Character collectibles", "Verifiable ownership", "An optional layer — never required to explore"] },

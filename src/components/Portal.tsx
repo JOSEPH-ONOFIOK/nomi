@@ -33,7 +33,7 @@ export default function Portal({ src, alt, focus = "50% 35%" }: { src: string; a
     if (!ctx) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const COLORS = ["#3ef2ff", "#ff3df0", "#aaff00", "#ffffff", "#7b5cff"];
+    const COLORS = ["#3ef2ff", "#ff3df0", "#f0b90b", "#ffffff", "#7b5cff"];
     type P = { a: number; r: number; v: number; s: number; c: string };
     const ps: P[] = [];
     const spawn = (p?: P): P => {
@@ -97,8 +97,8 @@ export default function Portal({ src, alt, focus = "50% 35%" }: { src: string; a
     <div ref={wrap} className="relative aspect-square w-full select-none" style={{ ["--px" as string]: 0, ["--py" as string]: 0 }}>
       <div className="breathe absolute inset-[8%] rounded-full bg-[radial-gradient(circle,#7b5cff66_0%,#ff3df033_45%,transparent_70%)] blur-2xl" />
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden />
-      <div className="spin absolute inset-[13%] rounded-full opacity-90 blur-[2px]" style={{ animationDuration: "9s", background: "conic-gradient(from 0deg,#3ef2ff,#7b5cff,#ff3df0,#aaff00,#3ef2ff)", WebkitMask: ring(62, 63, 70, 71), mask: ring(62, 63, 70, 71) }} />
-      <div className="spin-rev absolute inset-[11%] rounded-full opacity-70" style={{ animationDuration: "14s", background: "conic-gradient(from 90deg,transparent 0 20%,#3ef2ff 25%,transparent 30% 55%,#ff3df0 60%,transparent 66% 85%,#aaff00 90%,transparent 95%)", WebkitMask: ring(66, 67, 69, 70), mask: ring(66, 67, 69, 70) }} />
+      <div className="spin absolute inset-[13%] rounded-full opacity-90 blur-[2px]" style={{ animationDuration: "9s", background: "conic-gradient(from 0deg,#3ef2ff,#7b5cff,#ff3df0,#f0b90b,#3ef2ff)", WebkitMask: ring(62, 63, 70, 71), mask: ring(62, 63, 70, 71) }} />
+      <div className="spin-rev absolute inset-[11%] rounded-full opacity-70" style={{ animationDuration: "14s", background: "conic-gradient(from 90deg,transparent 0 20%,#3ef2ff 25%,transparent 30% 55%,#ff3df0 60%,transparent 66% 85%,#f0b90b 90%,transparent 95%)", WebkitMask: ring(66, 67, 69, 70), mask: ring(66, 67, 69, 70) }} />
       <div className="spin absolute inset-[6%] rounded-full opacity-40" style={{ animationDuration: "26s", background: "repeating-conic-gradient(#fff 0 1deg, transparent 1deg 9deg)", WebkitMask: ring(68, 69, 70, 71), mask: ring(68, 69, 70, 71) }} />
       <div className="absolute inset-[22%] overflow-hidden rounded-full border-[4px] border-black shadow-[0_0_0_3px_#3ef2ff,0_0_60px_#3ef2ffaa,inset_0_0_50px_#000]">
         <div className="absolute -inset-[12%]" style={{ transform: "translate(calc(var(--px) * -5%), calc(var(--py) * -5%)) scale(1.05)", transition: "transform .2s ease-out" }}>

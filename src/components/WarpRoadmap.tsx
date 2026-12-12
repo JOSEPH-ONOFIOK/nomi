@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { canvasDpr, isLite } from "@/lib/perf";
 import { roadmap } from "@/lib/site";
 
-const HUES = ["#3ef2ff", "#ff3df0", "#aaff00", "#7b5cff"];
+const HUES = ["#3ef2ff", "#ff3df0", "#f0b90b", "#7b5cff"];
 const N = roadmap.length;
 
 // Scroll-driven warp jump: the screen pins, stars streak past and you fly
@@ -46,7 +46,7 @@ export default function WarpRoadmap() {
     if (!ctx) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     type S = { x: number; y: number; z: number; c: string };
-    const COLORS = ["#ffffff", "#ffffff", "#3ef2ff", "#ff3df0", "#aaff00"];
+    const COLORS = ["#ffffff", "#ffffff", "#3ef2ff", "#ff3df0", "#f0b90b"];
     const stars: S[] = Array.from({ length: isLite() ? 200 : 360 }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random(), c: COLORS[(Math.random() * COLORS.length) | 0] }));
     let raf = 0;
     let visible = false;
@@ -151,7 +151,7 @@ export default function WarpRoadmap() {
                   </div>
                   {stop.now && (
                     <div className="flex shrink-0 flex-col items-center">
-                      <Image src="/art/logo.png" alt="" width={46} height={46} className="rounded-full border-[3px] border-black shadow-[0_0_16px_#aaff00]" />
+                      <Image src="/art/logo.png" alt="" width={46} height={46} className="rounded-full border-[3px] border-black shadow-[0_0_16px_#f0b90b]" />
                       <span className="mt-1.5 font-mono text-[10px] tracking-widest text-lime">YOU ARE HERE</span>
                     </div>
                   )}

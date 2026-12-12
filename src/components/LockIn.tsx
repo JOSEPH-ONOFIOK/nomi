@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { spotLabel, waitLabel } from "@/lib/site";
 import { createPortal } from "react-dom";
 
-const HUES = ["#3ef2ff", "#ff3df0", "#aaff00", "#7b5cff"];
+const HUES = ["#3ef2ff", "#ff3df0", "#f0b90b", "#7b5cff"];
 
 // A short code per explorer, the same every time for the same handle
 function explorerId(handle: string) {
@@ -29,7 +29,7 @@ export default function LockIn({ handle, spot, wait, onDone }: { handle: string;
     const w = window.innerWidth, h = window.innerHeight;
     c.width = w * dpr; c.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const COLORS = ["#ffffff", "#3ef2ff", "#ff3df0", "#aaff00", "#7b5cff"];
+    const COLORS = ["#ffffff", "#3ef2ff", "#ff3df0", "#f0b90b", "#7b5cff"];
     const stars = Array.from({ length: 260 }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random(), c: COLORS[(Math.random() * 5) | 0] }));
     type Spark = { x: number; y: number; vx: number; vy: number; life: number; c: string; s: number };
     let sparks: Spark[] = [];
@@ -102,10 +102,10 @@ export default function LockIn({ handle, spot, wait, onDone }: { handle: string;
       <div className="li-shake relative flex flex-col items-center px-6 text-center">
         {/* the portal */}
         <div className="li-portal relative aspect-square w-[min(70vmin,460px)]" aria-hidden>
-          <div className="spin absolute inset-0 rounded-full" style={{ animationDuration: "3s", background: "conic-gradient(from 0deg,#3ef2ff,#7b5cff,#ff3df0,#aaff00,#3ef2ff)", WebkitMask: ring(64, 71), mask: ring(64, 71), filter: "drop-shadow(0 0 24px #7b5cff)" }} />
+          <div className="spin absolute inset-0 rounded-full" style={{ animationDuration: "3s", background: "conic-gradient(from 0deg,#3ef2ff,#7b5cff,#ff3df0,#f0b90b,#3ef2ff)", WebkitMask: ring(64, 71), mask: ring(64, 71), filter: "drop-shadow(0 0 24px #7b5cff)" }} />
           <div className="spin-rev absolute inset-[6%] rounded-full opacity-80" style={{ animationDuration: "5s", background: "repeating-conic-gradient(#3ef2ff 0 3deg, transparent 3deg 14deg)", WebkitMask: ring(68, 70), mask: ring(68, 70) }} />
           <div className="absolute inset-[24%] rounded-full bg-[radial-gradient(circle,#3ef2ff44,#7b5cff22_50%,transparent_70%)]" />
-          <div className="li-logo absolute inset-[34%] overflow-hidden rounded-full border-[4px] border-black shadow-[0_0_0_3px_#aaff00,0_0_50px_#aaff00]">
+          <div className="li-logo absolute inset-[34%] overflow-hidden rounded-full border-[4px] border-black shadow-[0_0_0_3px_#f0b90b,0_0_50px_#f0b90b]">
             <Image src="/art/logo.png" alt="" fill sizes="160px" className="object-cover" />
           </div>
           <span className="li-wave absolute inset-[20%] rounded-full border-[3px] border-white" />
@@ -115,7 +115,7 @@ export default function LockIn({ handle, spot, wait, onDone }: { handle: string;
         <h2 className="li-title comic -mt-[12vmin] text-[clamp(3.2rem,12vw,7.5rem)] leading-none">
           <span className="glitch" data-text="LOCKED IN">LOCKED IN</span>
         </h2>
-        <p className="li-handle mt-3 font-display text-2xl text-lime sm:text-3xl" style={{ textShadow: "0 0 18px #aaff0099" }}>@{handle}</p>
+        <p className="li-handle mt-3 font-display text-2xl text-lime sm:text-3xl" style={{ textShadow: "0 0 18px #f0b90b99" }}>@{handle}</p>
         <p className="li-id mt-2 font-mono text-xs tracking-[0.35em] text-white/60">{spot ? <>EXPLORER {spotLabel(spot)} · ON THE LIST</> : wait ? <>WAITLIST {waitLabel(wait)} · YOU&apos;RE NEXT IN LINE</> : <>EXPLORER ID · {explorerId(handle)} · ON THE LIST</>}</p>
 
         <div className="mt-5 flex items-end gap-2" aria-hidden>

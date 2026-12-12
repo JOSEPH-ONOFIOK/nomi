@@ -56,8 +56,8 @@ export type AppStatus = "not_done" | "pending" | "waitlist" | "found" | "not_app
 export const APP_STATUS: Record<AppStatus, { label: string; color: string; icon?: boolean }> = {
   not_done: { label: "NOT DONE", color: "#ff3df0" },
   pending: { label: "PENDING", color: "#3ef2ff" },
-  waitlist: { label: "WAITLISTED", color: "#f2d43a" },
-  found: { label: "WE FOUND YOU", color: "#aaff00", icon: true },
+  waitlist: { label: "WAITLISTED", color: "#ff8a3d" },
+  found: { label: "WE FOUND YOU", color: "#f0b90b", icon: true },
   not_approved: { label: "NOT APPROVED", color: "#ff3df0" },
 };
 // closed: once the list and the waitlist are both full, anyone without a
