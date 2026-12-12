@@ -92,7 +92,14 @@ export function SiteFooter() {
               <div className="font-mono text-[10px] tracking-[0.3em] text-white/40">KEEP LISTENING</div>
             </div>
           </div>
-          <XButton />
+          <div className="flex items-center gap-3">
+            <XButton />
+            {site.opensea && (
+              <a href={site.opensea} target="_blank" rel="noreferrer" className="fx-btn inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-2 border-lime/60 px-4 py-1.5 font-mono text-xs tracking-[0.15em] text-lime transition hover:bg-lime/10 hover:shadow-[0_0_20px_#f0b90b66]">
+                OPENSEA
+              </a>
+            )}
+          </div>
           <p className="w-full font-mono text-[10px] tracking-[0.3em] text-white/30 sm:w-auto">© 2026 NYRO · SIGNAL 404</p>
         </div>
       </footer>

@@ -7,11 +7,13 @@ export const site = {
   description:
     "Nyro is the latest BNB mascot: a universe of explorers, lost worlds and strange signals. Join the Explorer List, decode the transmissions and collect what you find.",
   x: "https://x.com/nyronbnb",
+  // The official OpenSea collection. Empty string hides every "View on OpenSea" link.
+  opensea: "https://opensea.io/collection/nyronbnb",
   // The allowlist's pinned post (like, repost, reply). Empty until it's up: steps 2–3 then
   // fall back to the profile and to "any post tagging us".
   pinnedPost: "https://x.com/nyronbnb/status/2131776188859261234",
   // A notice shown under the nav on every page. Empty string hides it.
-  notice: "Nyro on BNB · Coming to OpenSea · 13th Dec · 3PM UTC",
+  notice: "Nyro on BNB · 3,333 supply · Coming to OpenSea · 13th Dec · 3PM UTC",
   // Explorer List size: the first this-many people to finish every task
   // get a numbered spot (#0001, #0002, …). After that, the waitlist.
   listCap: 500,
@@ -21,7 +23,7 @@ export const site = {
   // The mint, shown beside the spots bar
   mintDate: "13 DEC · 3PM UTC",
   mintPrice: "TBA",
-  mintSupply: "TBA",
+  mintSupply: "3,333",
   mintVenue: "OpenSea on BNB",
   // Check the reply link people paste in step 3 against X: that the post is theirs,
   // replies to the pinned post and tags a friend. (Step 5 has no link: people
@@ -38,7 +40,7 @@ export const site = {
     facts: [
       { k: "Chain", v: "BNB Chain" },
       { k: "Mint", v: "OpenSea · 13 Dec, 3PM UTC" },
-      { k: "Supply", v: "TBA" },
+      { k: "Supply", v: "3,333" },
       { k: "Price", v: "TBA" },
     ],
   },

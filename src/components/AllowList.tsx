@@ -286,6 +286,7 @@ function SpotsBar({ spots }: { spots: Spots }) {
         kind="list"
         compact={onWait}
         showMint
+        tag="GTD · FREE"
       />
       {/* Once the list is full, the waitlist bar sits right below it */}
       {onWait && (
@@ -293,7 +294,7 @@ function SpotsBar({ spots }: { spots: Spots }) {
           <p className="rounded-lg border border-[#ff8a3d]/50 bg-[#ff8a3d]/[.07] px-3 py-1.5 text-center font-mono text-[10px] tracking-[0.18em] text-[#ff8a3d]">
             {(spots.waitTaken ?? 0) >= spots.waitCap! ? <>THE LIST AND THE WAITLIST ARE FULL</> : <>EXPLORER LIST FULL · THE WAITLIST IS OPEN — JOIN IT BELOW</>}
           </p>
-          <Bar taken={spots.waitTaken ?? 0} cap={spots.waitCap!} noun="WAITLIST SPOTS" kind="wait" />
+          <Bar taken={spots.waitTaken ?? 0} cap={spots.waitCap!} noun="WAITLIST SPOTS" kind="wait" tag="FCFS" />
         </>
       )}
     </div>
@@ -301,7 +302,7 @@ function SpotsBar({ spots }: { spots: Spots }) {
 }
 
 // One progress bar — reused for the Explorer List and the waitlist.
-function Bar({ taken, cap, noun, kind, compact = false, showMint = false }: { taken: number; cap: number; noun: string; kind: "list" | "wait"; compact?: boolean; showMint?: boolean }) {
+function Bar({ taken, cap, noun, kind, compact = false, showMint = false, tag }: { taken: number; cap: number; noun: string; kind: "list" | "wait"; compact?: boolean; showMint?: boolean; tag?: string }) {
   const full = taken >= cap;
   const left = cap - taken;
   const pct = Math.min(100, (taken / cap) * 100);
@@ -320,10 +321,15 @@ function Bar({ taken, cap, noun, kind, compact = false, showMint = false }: { ta
               <span className="font-bold" style={{ color: col }}>{fmt(taken)}</span> / {fmt(cap)} {noun} CLAIMED
             </>
           )}
+          {tag && (
+            <span className={`ml-2 rounded-full border px-2 py-0.5 text-[9px] tracking-[0.18em] ${onWait ? "border-[#ff8a3d]/60 text-[#ff8a3d]" : "border-lime/60 text-lime"}`}>
+              {tag}
+            </span>
+          )}
         </span>
         {showMint && (
           <span className="text-white/40">
-            MINT: <span className="text-lime">{site.mintDate}</span>{site.mintPrice.toUpperCase() !== "TBA" && <> · <span className="text-lime">{site.mintPrice}</span></>} · {site.mintVenue.toUpperCase()}
+            MINT: <span className="text-lime">{site.mintDate}</span>{site.mintPrice.toUpperCase() !== "TBA" && <> · <span className="text-lime">{site.mintPrice}</span></>}{site.mintSupply.toUpperCase() !== "TBA" && <> · <span className="text-lime">{site.mintSupply} SUPPLY</span></>} · {site.mintVenue.toUpperCase()}
           </span>
         )}
       </div>
@@ -745,10 +751,16 @@ export default function AllowList() {
                     <p className="font-display text-lime"><LuSparkles className="inline-block align-[-0.15em]" /> What happens at mint</p>
                     <ul className="mt-2 space-y-1.5 text-sm text-white/70">
                       <li>• It&apos;s a <b className="text-white">public mint on OpenSea</b> ({site.mintDate}).</li>
-                      <li>• On the <b className="text-lime">Explorer List? You claim yours FREE.</b> Your spot is reserved.</li>
+                      <li>• The <b className="text-lime">first {fmt(site.listCap)} (the Explorer List) are GTD — guaranteed and FREE.</b> Your spot is reserved; just claim it.</li>
+                      <li>• The <b className="text-white">next {fmt(site.waitlistCap)} (the waitlist) are FCFS</b> — first come, first served when the public mint opens.</li>
                       <li>• The <b className="text-white">official OpenSea link</b> will be posted on {X_HANDLE || "our X"} — only trust that one.</li>
                       <li>• <b className="text-white">Turn on notifications below</b> so you don&apos;t miss it.</li>
                     </ul>
+                    {site.opensea && (
+                      <a href={site.opensea} target="_blank" rel="noopener noreferrer" className={`${btn} mt-3`}>
+                        VIEW THE COLLECTION ON OPENSEA
+                      </a>
+                    )}
                   </div>
                   <NotifyNudge />
                   <InviteLink handle={entry.handle} count={referrals} />
