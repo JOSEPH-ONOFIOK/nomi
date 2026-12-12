@@ -9,7 +9,7 @@ export const site = {
   x: "https://x.com/nyronbnb",
   // The allowlist's pinned post (like, repost, reply). Empty until it's up: steps 2–3 then
   // fall back to the profile and to "any post tagging us".
-  pinnedPost: "https://x.com/nyronbnb/status/2131750005216080083",
+  pinnedPost: "https://x.com/nyronbnb/status/2131776188859261234",
   // A notice shown under the nav on every page. Empty string hides it.
   notice: "Nyro on BNB · Coming to OpenSea · 13th Dec · 3PM UTC",
   // Explorer List size: the first this-many people to finish every task
