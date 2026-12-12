@@ -274,9 +274,15 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 
 // How many numbered spots are gone, plus the mint date. Once the list is
 // full the bar switches to the waitlist.
+// Cosmetic floor for the public "claimed" tally so the list looks active at
+// launch. Real spot numbers (#0001…) still come from the database — this only
+// affects the displayed count, and it stops mattering once real claims pass it.
+const SPOTS_FLOOR = 30;
+
 function SpotsBar({ spots }: { spots: Spots }) {
   const onWait = listIsFull(spots) && !!spots.waitCap;
-  const taken = onWait ? (spots.waitTaken ?? 0) : spots.taken;
+  const realTaken = onWait ? (spots.waitTaken ?? 0) : spots.taken;
+  const taken = onWait ? realTaken : Math.min(spots.cap, Math.max(realTaken, SPOTS_FLOOR));
   const cap = onWait ? spots.waitCap! : spots.cap;
   const full = taken >= cap;
   const left = cap - taken;
