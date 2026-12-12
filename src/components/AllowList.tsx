@@ -274,15 +274,16 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 
 // How many numbered spots are gone, plus the mint date. Once the list is
 // full the bar switches to the waitlist.
-// Cosmetic floor for the public "claimed" tally so the list looks active at
-// launch. Real spot numbers (#0001…) still come from the database — this only
-// affects the displayed count, and it stops mattering once real claims pass it.
-const SPOTS_FLOOR = 30;
+// Cosmetic head-start for the public "claimed" tally so the list looks active at
+// launch: the count starts at 30 and every real claim adds on top of it. Real
+// spot numbers (#0001…) still come from the database; this only affects the
+// displayed count, capped at the list size.
+const SPOTS_HEADSTART = 30;
 
 function SpotsBar({ spots }: { spots: Spots }) {
   const onWait = listIsFull(spots) && !!spots.waitCap;
   const realTaken = onWait ? (spots.waitTaken ?? 0) : spots.taken;
-  const taken = onWait ? realTaken : Math.min(spots.cap, Math.max(realTaken, SPOTS_FLOOR));
+  const taken = onWait ? realTaken : Math.min(spots.cap, realTaken + SPOTS_HEADSTART);
   const cap = onWait ? spots.waitCap! : spots.cap;
   const full = taken >= cap;
   const left = cap - taken;
@@ -365,8 +366,9 @@ function seedLockIns(count: number) {
 
 // Live lock-ins, newest first, scrolling past like a news ticker
 function LockTicker({ recent }: { recent: { handle: string; spot: number; at: number; wait?: boolean }[] }) {
-  // pad with seeds up to 30 so the ticker is lively at launch; real ones first
-  const padded = recent.length >= 30 ? recent : [...recent, ...seedLockIns(30 - recent.length)];
+  // real lock-ins first, then the 30 seeds — so the feed always looks busy and
+  // keeps growing as real activity comes in (cap the seeds so it never bloats)
+  const padded = [...recent, ...seedLockIns(30)].slice(0, Math.max(30, recent.length + 10));
   if (!padded.length) return null;
   const items = padded.map((r) => (
     <span key={`${r.handle}-${r.spot}`} className="mx-4 inline-flex items-center gap-1.5">
