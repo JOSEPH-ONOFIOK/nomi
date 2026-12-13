@@ -8,8 +8,8 @@ import { bsc } from "wagmi/chains";
 
 export const CHAIN = bsc; // BNB Chain (56)
 
-// The deployed NyroClaim distributor. Empty = not live yet.
-export const CLAIM_ADDRESS = (process.env.NEXT_PUBLIC_CLAIM_ADDRESS ?? "") as `0x${string}` | "";
+// The deployed NyroClaim distributor (BNB Chain). Live.
+export const CLAIM_ADDRESS = (process.env.NEXT_PUBLIC_CLAIM_ADDRESS ?? "0xFF01dcaB6638EdEc5787b3111DEc1179f3DFe7EC") as `0x${string}` | "";
 // The Nyro NFT collection contract (BNB Chain, ERC-721, name "Nyro", 1500 supply).
 export const NFT_ADDRESS = (process.env.NEXT_PUBLIC_NFT_ADDRESS ?? "0xE60E42D9fECC8B1f87DD448634857D6E08fd5F1a") as `0x${string}`;
 
@@ -21,9 +21,9 @@ export const FCFS_PRICE_BNB = (process.env.NEXT_PUBLIC_FCFS_PRICE_BNB ?? "0.0001
 
 export const claimLive = /^0x[0-9a-fA-F]{40}$/.test(CLAIM_ADDRESS);
 
-// Mint time: 4:00 PM Nigerian time (WAT, UTC+1) = 15:00 UTC on 13 Dec 2026.
-// The page is usable before this (connect + see your spot); the countdown ticks to it.
-export const MINT_AT = "2026-12-13T15:00:00Z";
+// Mint is OPEN NOW. The countdown reads this; a past time shows "live" instead
+// of a timer. (Was 4PM WAT; opened early.)
+export const MINT_AT = process.env.NEXT_PUBLIC_MINT_AT ?? "2026-12-13T00:00:00Z";
 
 // Only the functions the page calls.
 export const NYRO_CLAIM_ABI = [

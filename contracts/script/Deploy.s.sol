@@ -24,7 +24,9 @@ contract Deploy is Script {
 
         require(nft.code.length > 0, "NFT contract not deployed yet (mint first)");
 
-        vm.startBroadcast(vm.envUint("PRIVATE_KEY"));
+        // Signer comes from the CLI (--interactive / --private-key / --ledger),
+        // so the key never has to live in .env.
+        vm.startBroadcast();
         NyroClaim claim = new NyroClaim(nft, treasury, owner);
         vm.stopBroadcast();
 

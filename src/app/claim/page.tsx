@@ -41,7 +41,7 @@ export default function ClaimPage() {
                 Claim your <span className="text-lime drop-shadow-[0_0_24px_#f0b90b66]">Nyro</span>
               </h1>
               <p className="mt-4 max-w-md text-white/65">
-                Connect the BNB Chain wallet you signed up with to see your spot now. Claiming opens at mint, guaranteed and free if you made the Explorer List.
+                The claim is live. Connect the BNB Chain wallet you signed up with to claim your Nyro, guaranteed and free if you made the Explorer List.
               </p>
               <Countdown className="mt-6" />
 

@@ -47,3 +47,11 @@ contracts/build/*
 !contracts/build/fcfs-proofs.json
 !contracts/build/roots.json
 contracts/.env
+
+# Foundry build artifacts (not source)
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/lib/
+contracts/foundry.lock
+.gitmodules
