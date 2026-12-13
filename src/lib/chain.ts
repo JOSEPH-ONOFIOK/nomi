@@ -13,13 +13,17 @@ export const CLAIM_ADDRESS = (process.env.NEXT_PUBLIC_CLAIM_ADDRESS ?? "") as `0
 // The Nyro NFT collection (for display / sanity). From OpenSea: 0x5a28…fcaa
 export const NFT_ADDRESS = (process.env.NEXT_PUBLIC_NFT_ADDRESS ?? "0x5a2831f6658386859bba8688cc5a99342aaafcaa") as `0x${string}`;
 
-// FCFS claim price. Users see the USD figure; the chain charges the BNB figure.
-// Pin FCFS_PRICE_BNB to "$0.20 worth of BNB" right before mint, and pass the SAME
-// value to the contract's setConfig. Placeholder below assumes ~$1,460/BNB.
-export const FCFS_PRICE_USD = "$0.20";
+// FCFS claim price, charged in BNB by the contract. The UI never shows this;
+// the amount only appears in the user's wallet when they confirm the claim.
+// Pin it to "$0.20 worth of BNB" right before mint, and pass the SAME value to
+// the contract's setConfig. Placeholder below assumes ~$1,460/BNB.
 export const FCFS_PRICE_BNB = (process.env.NEXT_PUBLIC_FCFS_PRICE_BNB ?? "0.000137") as string;
 
 export const claimLive = /^0x[0-9a-fA-F]{40}$/.test(CLAIM_ADDRESS);
+
+// Mint time: 4:00 PM Nigerian time (WAT, UTC+1) = 15:00 UTC on 13 Dec 2026.
+// The page is usable before this (connect + see your spot); the countdown ticks to it.
+export const MINT_AT = "2026-12-13T15:00:00Z";
 
 // Only the functions the page calls.
 export const NYRO_CLAIM_ABI = [

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Web3Provider from "@/components/Web3Provider";
 import ClaimBox from "@/components/ClaimBox";
 import ClaimProgress from "@/components/ClaimProgress";
+import Countdown from "@/components/Countdown";
 import { Kicker, SiteFooter, SiteNav } from "@/components/ui";
 import { site } from "@/lib/site";
 
@@ -40,8 +41,9 @@ export default function ClaimPage() {
                 Claim your <span className="text-lime drop-shadow-[0_0_24px_#f0b90b66]">Nyro</span>
               </h1>
               <p className="mt-4 max-w-md text-white/65">
-                Connect the BNB Chain wallet you signed up with. We check the list and hand you the right claim, guaranteed and free if you made the Explorer List.
+                Connect the BNB Chain wallet you signed up with to see your spot now. Claiming opens at mint, guaranteed and free if you made the Explorer List.
               </p>
+              <Countdown className="mt-6" />
 
               {/* framed nyro portrait strip */}
               <div className="mt-7 flex items-end gap-3">
@@ -64,8 +66,8 @@ export default function ClaimPage() {
                   title="Explorer List" line="The first 500" price="FREE"
                   desc="Verified & guaranteed. You only pay gas." />
                 <Tier badge="FCFS" badgeColor="text-[#ff8a3d] border-[#ff8a3d]/60" ring="border-[#ff8a3d]/40 bg-[#ff8a3d]/[.05]"
-                  title="Waitlist" line="The next 1,000" price="$0.20"
-                  desc="First come, first served, paid in BNB." />
+                  title="Waitlist" line="The next 1,000" price="CLAIM"
+                  desc="First come, first served while supply lasts." />
               </div>
 
               <p className="mt-6 font-mono text-[11px] leading-relaxed text-white/35">

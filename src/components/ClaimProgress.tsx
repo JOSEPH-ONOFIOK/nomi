@@ -24,7 +24,7 @@ export default function ClaimProgress() {
     <div className="mt-4 space-y-3 rounded-2xl border-2 border-white/12 bg-black/35 p-4 backdrop-blur-sm">
       <p className="font-mono text-[10px] tracking-[0.2em] text-white/40">LIVE CLAIMS</p>
       <Bar label="GTD · FREE" taken={num(tuple[0])} cap={gtdCap} color="#f0b90b" />
-      <Bar label="FCFS · $0.20" taken={num(tuple[2])} cap={fcfsCap} color="#ff8a3d" />
+      <Bar label="FCFS · WAITLIST" taken={num(tuple[2])} cap={fcfsCap} color="#ff8a3d" />
       {!claimLive && <p className="font-mono text-[10px] tracking-[0.15em] text-white/30">Claims open at mint · {site.mintDate}</p>}
     </div>
   );

@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useAccount, useConnect, useDisconnect, useChainId, useSwitchChain, useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
 import { parseEther } from "viem";
-import { LuWallet, LuCircleCheck, LuLock, LuTriangleAlert, LuExternalLink, LuLoader } from "react-icons/lu";
-import { CHAIN, CLAIM_ADDRESS, NYRO_CLAIM_ABI, FCFS_PRICE_BNB, FCFS_PRICE_USD, claimLive } from "@/lib/chain";
+import { LuWallet, LuCircleCheck, LuTriangleAlert, LuExternalLink, LuLoader } from "react-icons/lu";
+import { CHAIN, CLAIM_ADDRESS, NYRO_CLAIM_ABI, FCFS_PRICE_BNB, claimLive } from "@/lib/chain";
+import Countdown from "@/components/Countdown";
 import { site } from "@/lib/site";
 
 type Tier = "gtd" | "fcfs" | "none" | "not_live" | "loading" | "idle";
@@ -108,10 +109,16 @@ export default function ClaimBox() {
           <button className={`${btnHot} mt-4`} onClick={() => switchChain({ chainId: CHAIN.id })}>SWITCH TO BNB CHAIN</button>
         </Center>
       ) : !claimLive || tier === "not_live" ? (
-        <Center icon={<LuLock />} title="Claim isn’t open yet">
-          <p className="text-sm text-white/60">The claim goes live at mint, <b className="text-lime">{site.mintDate}</b>. Come back then and your spot will be here.</p>
-          {site.opensea && <a href={site.opensea} target="_blank" rel="noreferrer" className={`${btnGhost} mt-4`}>VIEW ON OPENSEA <LuExternalLink /></a>}
-        </Center>
+        <div className="py-1 text-center">
+          <p className="font-display text-xl text-lime">{spot ? "You’re on the list." : "Your claim is almost here."}</p>
+          <p className="mt-1 text-sm text-white/60">
+            {spot ? "Your spot is locked above. Claiming opens at mint:" : "The claim goes live at mint:"}
+          </p>
+          <div className="mt-4 flex justify-center">
+            <Countdown />
+          </div>
+          {site.opensea && <a href={site.opensea} target="_blank" rel="noreferrer" className={`${btnGhost} mt-5`}>VIEW ON OPENSEA <LuExternalLink /></a>}
+        </div>
       ) : claimed ? (
         <Center icon={<LuCircleCheck />} tone="ok" title="Nyro claimed 🎉">
           <p className="text-sm text-white/60">It&apos;s in your wallet. Welcome, Explorer.</p>
@@ -136,8 +143,8 @@ export default function ClaimBox() {
       ) : tier === "fcfs" ? (
         <TierClaim
           tag="FCFS · WAITLIST" tagClass="border-[#ff8a3d]/60 text-[#ff8a3d]"
-          title="You’re on the waitlist." price={FCFS_PRICE_USD}
-          sub={`First come, first served while supply lasts. Claim yours for ${FCFS_PRICE_USD} (${FCFS_PRICE_BNB} BNB).`}
+          title="You’re on the waitlist."
+          sub="First come, first served while supply lasts. Your wallet shows the exact amount when you claim."
           signing={signing} confirming={confirming} err={writeErr?.message} onClaim={doClaim} onReset={reset}
         />
       ) : (
@@ -151,7 +158,7 @@ export default function ClaimBox() {
 }
 
 function TierClaim({ tag, tagClass, title, price, sub, signing, confirming, err, onClaim, onReset }: {
-  tag: string; tagClass: string; title: string; price: string; sub: string;
+  tag: string; tagClass: string; title: string; price?: string; sub: string;
   signing: boolean; confirming: boolean; err?: string; onClaim: () => void; onReset: () => void;
 }) {
   const busy = signing || confirming;
@@ -167,10 +174,12 @@ function TierClaim({ tag, tagClass, title, price, sub, signing, confirming, err,
         </div>
       </div>
       <p className="mt-3 text-sm text-white/55">{sub}</p>
-      <div className="mt-4 flex items-baseline justify-between rounded-xl border-2 border-white/10 bg-white/[.03] px-4 py-3">
-        <span className="font-mono text-[11px] tracking-[0.15em] text-white/50">YOUR PRICE</span>
-        <span className="font-display text-xl text-lime">{price}</span>
-      </div>
+      {price && (
+        <div className="mt-4 flex items-baseline justify-between rounded-xl border-2 border-white/10 bg-white/[.03] px-4 py-3">
+          <span className="font-mono text-[11px] tracking-[0.15em] text-white/50">YOUR PRICE</span>
+          <span className="font-display text-xl text-lime">{price}</span>
+        </div>
+      )}
       <button className={`${btnHot} mt-4`} disabled={busy} onClick={onClaim}>
         {signing ? <><LuLoader className="animate-spin" /> CONFIRM IN WALLET…</> : confirming ? <><LuLoader className="animate-spin" /> MINTING…</> : <>CLAIM YOUR NYRO</>}
       </button>
