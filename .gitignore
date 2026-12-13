@@ -40,6 +40,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Generated Merkle proofs/roots (built from the live wallet list at launch)
-contracts/build/
+# Merkle build dir: ignore the raw wallet lists, but the site serves the proofs
+# + roots, so those are committed (proofs are public by design).
+contracts/build/*
+!contracts/build/gtd-proofs.json
+!contracts/build/fcfs-proofs.json
+!contracts/build/roots.json
 contracts/.env

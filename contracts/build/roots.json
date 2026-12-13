@@ -1,0 +1,8 @@
+{
+  "gtdRoot": "0xbf0ab2b547fd4f621c72e37a48300a4c56567b5074ccecd2fc890908bd333b4e",
+  "fcfsRoot": "0xc560738dc8a073269c07c79880df6f072217d5f1c655db5797c1ab3d30f9cc9f",
+  "counts": {
+    "gtd": 500,
+    "fcfs": 998
+  }
+}

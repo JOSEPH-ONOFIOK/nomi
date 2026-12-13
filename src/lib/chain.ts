@@ -10,8 +10,8 @@ export const CHAIN = bsc; // BNB Chain (56)
 
 // The deployed NyroClaim distributor. Empty = not live yet.
 export const CLAIM_ADDRESS = (process.env.NEXT_PUBLIC_CLAIM_ADDRESS ?? "") as `0x${string}` | "";
-// The Nyro NFT collection (for display / sanity). From OpenSea: 0x5a28…fcaa
-export const NFT_ADDRESS = (process.env.NEXT_PUBLIC_NFT_ADDRESS ?? "0x5a2831f6658386859bba8688cc5a99342aaafcaa") as `0x${string}`;
+// The Nyro NFT collection contract (BNB Chain, ERC-721, name "Nyro", 1500 supply).
+export const NFT_ADDRESS = (process.env.NEXT_PUBLIC_NFT_ADDRESS ?? "0xE60E42D9fECC8B1f87DD448634857D6E08fd5F1a") as `0x${string}`;
 
 // FCFS claim price, charged in BNB by the contract. The UI never shows this;
 // the amount only appears in the user's wallet when they confirm the claim.
