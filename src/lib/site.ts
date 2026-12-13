@@ -34,8 +34,8 @@ export const site = {
   // The About section: the plain-English pitch under the hero.
   about: {
     // One or two sentences, the honest "what is this".
-    lead: "Nyro is the newest mascot on BNB Chain — a community-owned universe of explorers wrapped around a collection of character NFTs.",
-    body: "No roadmap full of promises. We ship a real product, grow a real community, and let the collectibles be an optional layer on top — never a paywall. The art, the lore and the signals are the point; owning a Nyro just means you were here first.",
+    lead: "Nyro is the newest mascot on BNB Chain. A community-owned universe of explorers wrapped around a collection of character NFTs.",
+    body: "No roadmap full of promises. We ship a real product, grow a real community, and let the collectibles be an optional layer on top, never a paywall. The art, the lore and the signals are the point; owning a Nyro just means you were here first.",
     // The hard facts, shown as a small spec strip. Blank value hides a row.
     facts: [
       { k: "Chain", v: "BNB Chain" },
@@ -55,7 +55,7 @@ export const story = [
     hue: "#f0b90b",
     lines: [
       "Hey. You caught the signal.",
-      "I'm a Nyro — the newest mascot drifting in off BNB Chain.",
+      "I'm a Nyro, the newest mascot drifting in off BNB Chain.",
       "We're a community of explorers wrapped around a collection of character NFTs. No empty promises, no paywalls. Just a real thing, built in the open.",
       "Strap in. Let me show you where we're headed.",
     ],
@@ -66,7 +66,7 @@ export const story = [
     hue: "#3ef2ff",
     lines: [
       "First stop: Base Camp. This is where it all begins.",
-      "We lock in who Nyro is — the universe, the crew, the lore, this very transmission. You're reading chapter one.",
+      "We lock in who Nyro is. The universe, the crew, the lore, this very transmission. You're reading chapter one.",
     ],
   },
   {
@@ -75,7 +75,7 @@ export const story = [
     hue: "#ff3df0",
     lines: [
       "Next, the Map Room. We build the experience.",
-      "An interactive universe map, a signal-discovery system, explorer profiles, a memory archive — the first playable story.",
+      "An interactive universe map, a signal discovery system, explorer profiles, a memory archive. The first playable story.",
     ],
   },
   {
@@ -84,7 +84,7 @@ export const story = [
     hue: "#f0b90b",
     lines: [
       "Then the Gathering. This is where the crew grows.",
-      "Exploration events, collaborative discoveries, new worlds, achievements — lore shaped by the explorers themselves.",
+      "Exploration events, collaborative discoveries, new worlds, achievements. Lore shaped by the explorers themselves.",
     ],
   },
   {
@@ -93,8 +93,8 @@ export const story = [
     hue: "#7b5cff",
     lines: [
       "Last stop: the Vault. The collectibles.",
-      "Character NFTs with verifiable ownership — an optional layer, never required to explore.",
-      "That's the route. Now — want to come with us?",
+      "Character NFTs with verifiable ownership. An optional layer, never required to explore.",
+      "That's the route. Now, want to come with us?",
     ],
   },
 ] as const;
@@ -124,7 +124,7 @@ export const transmission = {
     "The other crews went dark three cycles ago.",
     "We found an old map. The planets on it should not exist.",
     "We are going to find out who drew it.",
-    "Keep listening.  — N.",
+    "Keep listening.  N.",
   ],
 };
 
@@ -150,7 +150,7 @@ export const roadmap = [
   { phase: "01", place: "Base Camp", title: "Establish the identity", items: ["Nyro universe & lore", "Character classes & traits", "Brand identity", "This website", "The first transmission"], now: true },
   { phase: "02", place: "The Map Room", title: "Build the experience", items: ["Interactive universe map", "Signal discovery system", "Explorer profiles", "Memory archive", "First playable story"] },
   { phase: "03", place: "The Gathering", title: "Community & expansion", items: ["Exploration events", "Collaborative discoveries", "New characters & worlds", "Achievements", "Moderated lore contributions"] },
-  { phase: "04", place: "The Vault", title: "Digital collectibles", items: ["Character collectibles", "Verifiable ownership", "An optional layer — never required to explore"] },
+  { phase: "04", place: "The Vault", title: "Digital collectibles", items: ["Character collectibles", "Verifiable ownership", "An optional layer, never required to explore"] },
 ];
 
 export const principles = [

@@ -54,7 +54,7 @@ export default function Home() {
               <Glitch text="The new face of BNB." />
             </h2>
             <p className="mx-auto mt-5 max-w-lg text-lg text-white/70">
-              A community of explorers wrapped around a collection of character NFTs. Let a Nyro tell you the whole story — and fly you through the four worlds of the route.
+              A community of explorers wrapped around a collection of character NFTs. Let a Nyro tell you the whole story and fly you through the four worlds of the route.
             </p>
             <Link
               href="/story"

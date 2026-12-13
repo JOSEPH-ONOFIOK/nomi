@@ -292,7 +292,7 @@ function SpotsBar({ spots }: { spots: Spots }) {
       {onWait && (
         <>
           <p className="rounded-lg border border-[#ff8a3d]/50 bg-[#ff8a3d]/[.07] px-3 py-1.5 text-center font-mono text-[10px] tracking-[0.18em] text-[#ff8a3d]">
-            {(spots.waitTaken ?? 0) >= spots.waitCap! ? <>THE LIST AND THE WAITLIST ARE FULL</> : <>EXPLORER LIST FULL · THE WAITLIST IS OPEN — JOIN IT BELOW</>}
+            {(spots.waitTaken ?? 0) >= spots.waitCap! ? <>THE LIST AND THE WAITLIST ARE FULL</> : <>EXPLORER LIST FULL · THE WAITLIST IS OPEN · JOIN IT BELOW</>}
           </p>
           <Bar taken={spots.waitTaken ?? 0} cap={spots.waitCap!} noun="WAITLIST SPOTS" kind="wait" tag="FCFS" />
         </>
@@ -440,7 +440,7 @@ function NotifyNudge() {
       <div className="min-w-0">
         <p className="font-display text-cyan"><LuRadioTower className="inline-block align-[-0.15em]" /> {state === "on" ? "Notifications on" : "Turn on notifications"}</p>
         <p className="mt-0.5 text-xs text-white/55">
-          {state === "on" ? "You're set — we'll ping you about the mint and your spot."
+          {state === "on" ? "You're set. We'll ping you about the mint and your spot."
             : state === "blocked" ? "Blocked. Allow notifications for this site in your browser settings."
             : "Get pinged the moment the mint goes live and when your spot is approved."}
         </p>
@@ -697,7 +697,7 @@ export default function AllowList() {
               </Step>
 
               <Step n={4} short="WALLET" title="Add your EVM / BNB wallet" done={done("wallet")}>
-                <p className="mb-2 font-mono text-[10px] leading-relaxed text-white/40">The mint is on BNB Chain. Paste your BNB (BSC) wallet — any EVM address works, since BNB uses the same 0x format.</p>
+                <p className="mb-2 font-mono text-[10px] leading-relaxed text-white/40">The mint is on BNB Chain. Paste your BNB (BSC) wallet. Any EVM address works, since BNB uses the same 0x format.</p>
                 <form onSubmit={saveWallet}>
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <input
@@ -751,9 +751,9 @@ export default function AllowList() {
                     <p className="font-display text-lime"><LuSparkles className="inline-block align-[-0.15em]" /> What happens at mint</p>
                     <ul className="mt-2 space-y-1.5 text-sm text-white/70">
                       <li>• It&apos;s a <b className="text-white">public mint on OpenSea</b> ({site.mintDate}).</li>
-                      <li>• The <b className="text-lime">first {fmt(site.listCap)} (the Explorer List) are GTD — guaranteed and FREE.</b> Your spot is reserved; just claim it.</li>
-                      <li>• The <b className="text-white">next {fmt(site.waitlistCap)} (the waitlist) are FCFS</b> — first come, first served when the public mint opens.</li>
-                      <li>• The <b className="text-white">official OpenSea link</b> will be posted on {X_HANDLE || "our X"} — only trust that one.</li>
+                      <li>• The <b className="text-lime">first {fmt(site.listCap)} (the Explorer List) are GTD, guaranteed and FREE.</b> Your spot is reserved; just claim it.</li>
+                      <li>• The <b className="text-white">next {fmt(site.waitlistCap)} (the waitlist) are FCFS</b>, first come, first served when the public mint opens.</li>
+                      <li>• The <b className="text-white">official OpenSea link</b> will be posted on {X_HANDLE || "our X"}. Only trust that one.</li>
                       <li>• <b className="text-white">Turn on notifications below</b> so you don&apos;t miss it.</li>
                     </ul>
                     {site.opensea && (

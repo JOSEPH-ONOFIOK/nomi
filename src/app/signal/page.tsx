@@ -10,7 +10,7 @@ import { Glitch, Kicker, SiteFooter, SiteNav, Tear } from "@/components/ui";
 import { site, transmission } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: `Incoming transmission — ${site.name}`,
+  title: `Incoming transmission · ${site.name}`,
   description: `Decode Transmission ${transmission.id} from past the Veil and join the Nyro Explorer List.`,
 };
 

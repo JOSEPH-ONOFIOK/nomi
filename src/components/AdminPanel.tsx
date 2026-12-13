@@ -235,7 +235,7 @@ function Row({ e, checked, onCheck, onDecide, busy }: { e: AdminEntry; checked: 
       <input type="checkbox" checked={checked} onChange={onCheck} aria-label={`Select @${e.handle}`} className="row-span-2 mt-1 h-4 w-4 accent-cyan md:row-span-1 md:mt-0" />
 
       {/* spot */}
-      <div className="hidden font-display text-lg text-lime md:block">{e.spot ? spotLabel(e.spot) : e.wait ? <span className="text-base text-[#ff8a3d]">{waitLabel(e.wait)}</span> : <span className="font-mono text-xs text-white/25">—</span>}</div>
+      <div className="hidden font-display text-lg text-lime md:block">{e.spot ? spotLabel(e.spot) : e.wait ? <span className="text-base text-[#ff8a3d]">{waitLabel(e.wait)}</span> : <span className="font-mono text-xs text-white/25">·</span>}</div>
 
       {/* who */}
       <div className="min-w-0">

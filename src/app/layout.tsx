@@ -12,7 +12,7 @@ const body = Chakra_Petch({ variable: "--font-body", subsets: ["latin", "latin-e
 const code = Space_Mono({ variable: "--font-code", subsets: ["latin", "latin-ext"], weight: ["400", "700"] });
 
 export const metadata: Metadata = {
-  title: `${site.name} — ${site.tagline}`,
+  title: `${site.name} · ${site.tagline}`,
   description: site.description,
   icons: { icon: "/art/logo.png" },
   openGraph: { title: site.name, description: site.description, images: ["/art/banner.jpg"] },

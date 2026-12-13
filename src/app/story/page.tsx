@@ -3,7 +3,7 @@ import StoryVoyage from "@/components/StoryVoyage";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: `The Nyro story — ${site.name}`,
+  title: `The Nyro story · ${site.name}`,
   description: "A Nyro tells you who Nyro is, then flies you through the four worlds of the route. Then claim your spot.",
 };
 

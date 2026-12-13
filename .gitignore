@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Generated Merkle proofs/roots (built from the live wallet list at launch)
+contracts/build/

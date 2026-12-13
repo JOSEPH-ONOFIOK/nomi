@@ -183,7 +183,7 @@ export default function Transmission() {
 
   const hint: Record<Status, string> = {
     searching: "Nothing but static. Keep turning.",
-    close: "Ooh — getting warmer…",
+    close: "Ooh, getting warmer…",
     locking: "Don't move! Locking on…",
     decoding: "Got it. Printing…",
     done: "Message logged.",

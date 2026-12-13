@@ -1,0 +1,43 @@
+// On-chain config for the Nyro claim page.
+//
+// Fill CLAIM_ADDRESS + NFT_ADDRESS after nyrodev deploys. Until CLAIM_ADDRESS
+// is a real 0x address the /claim page shows a "mint not open yet" state and
+// never tries to call the chain.
+
+import { bsc } from "wagmi/chains";
+
+export const CHAIN = bsc; // BNB Chain (56)
+
+// The deployed NyroClaim distributor. Empty = not live yet.
+export const CLAIM_ADDRESS = (process.env.NEXT_PUBLIC_CLAIM_ADDRESS ?? "") as `0x${string}` | "";
+// The Nyro NFT collection (for display / sanity). From OpenSea: 0x5a28…fcaa
+export const NFT_ADDRESS = (process.env.NEXT_PUBLIC_NFT_ADDRESS ?? "0x5a2831f6658386859bba8688cc5a99342aaafcaa") as `0x${string}`;
+
+// FCFS claim price. Users see the USD figure; the chain charges the BNB figure.
+// Pin FCFS_PRICE_BNB to "$0.20 worth of BNB" right before mint, and pass the SAME
+// value to the contract's setConfig. Placeholder below assumes ~$1,460/BNB.
+export const FCFS_PRICE_USD = "$0.20";
+export const FCFS_PRICE_BNB = (process.env.NEXT_PUBLIC_FCFS_PRICE_BNB ?? "0.000137") as string;
+
+export const claimLive = /^0x[0-9a-fA-F]{40}$/.test(CLAIM_ADDRESS);
+
+// Only the functions the page calls.
+export const NYRO_CLAIM_ABI = [
+  { type: "function", name: "claimGtd", stateMutability: "nonpayable", inputs: [{ name: "proof", type: "bytes32[]" }], outputs: [] },
+  { type: "function", name: "claimFcfs", stateMutability: "payable", inputs: [{ name: "proof", type: "bytes32[]" }], outputs: [] },
+  { type: "function", name: "claimed", stateMutability: "view", inputs: [{ name: "", type: "address" }], outputs: [{ type: "bool" }] },
+  { type: "function", name: "fcfsPrice", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "startTime", stateMutability: "view", inputs: [], outputs: [{ type: "uint64" }] },
+  { type: "function", name: "remaining", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "paused", stateMutability: "view", inputs: [], outputs: [{ type: "bool" }] },
+  { type: "function", name: "progress", stateMutability: "view", inputs: [], outputs: [
+    { name: "gtdClaimed", type: "uint256" }, { name: "gtdCap", type: "uint256" },
+    { name: "fcfsClaimed", type: "uint256" }, { name: "fcfsCap", type: "uint256" },
+  ] },
+  { type: "event", name: "Claimed", inputs: [
+    { name: "who", type: "address", indexed: true },
+    { name: "tokenId", type: "uint256", indexed: true },
+    { name: "gtd", type: "bool", indexed: false },
+    { name: "paid", type: "uint256", indexed: false },
+  ] },
+] as const;
