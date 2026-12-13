@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useAccount, useConnect, useDisconnect, useChainId, useSwitchChain, useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
 import { parseEther } from "viem";
-import { LuWallet, LuCircleCheck, LuTriangleAlert, LuExternalLink, LuLoader } from "react-icons/lu";
+import { LuWallet, LuCircleCheck, LuTriangleAlert, LuExternalLink, LuLoader, LuLock } from "react-icons/lu";
 import { CHAIN, CLAIM_ADDRESS, NYRO_CLAIM_ABI, FCFS_PRICE_BNB, claimLive } from "@/lib/chain";
 import Countdown from "@/components/Countdown";
 import { site } from "@/lib/site";
 
-type Tier = "gtd" | "fcfs" | "none" | "not_live" | "loading" | "idle";
+type Tier = "gtd" | "fcfs" | "none" | "loading" | "idle";
 type ProofRes = { tier: Exclude<Tier, "loading" | "idle">; proof?: `0x${string}`[]; spot?: string };
 
 const box = "relative overflow-hidden rounded-2xl border-2 border-lime/30 bg-black/50 p-5 shadow-[0_0_50px_#00000080,inset_0_0_0_1px_#ffffff0a] backdrop-blur-sm sm:p-6";
@@ -54,9 +54,12 @@ export default function ClaimBox() {
   const { isLoading: confirming, isSuccess: claimed } = useWaitForTransactionReceipt({ hash: txHash });
 
   const wrongChain = isConnected && chainId !== CHAIN.id;
+  // The claim can only run once the contract is live AND we have this wallet's
+  // proof. Before that the tier still shows, but the button is locked with a countdown.
+  const locked = !claimLive || proof.length === 0;
 
   const doClaim = () => {
-    if (!claimLive) return;
+    if (locked) return;
     if (tier === "gtd") {
       writeContract({ address: CLAIM_ADDRESS as `0x${string}`, abi: NYRO_CLAIM_ABI, functionName: "claimGtd", args: [proof] });
     } else if (tier === "fcfs") {
@@ -108,17 +111,6 @@ export default function ClaimBox() {
           <p className="text-sm text-white/60">Your wallet is on the wrong chain. Nyro mints on <b className="text-lime">BNB Chain</b>.</p>
           <button className={`${btnHot} mt-4`} onClick={() => switchChain({ chainId: CHAIN.id })}>SWITCH TO BNB CHAIN</button>
         </Center>
-      ) : !claimLive || tier === "not_live" ? (
-        <div className="py-1 text-center">
-          <p className="font-display text-xl text-lime">{spot ? "You’re on the list." : "Your claim is almost here."}</p>
-          <p className="mt-1 text-sm text-white/60">
-            {spot ? "Your spot is locked above. Claiming opens at mint:" : "The claim goes live at mint:"}
-          </p>
-          <div className="mt-4 flex justify-center">
-            <Countdown />
-          </div>
-          {site.opensea && <a href={site.opensea} target="_blank" rel="noreferrer" className={`${btnGhost} mt-5`}>VIEW ON OPENSEA <LuExternalLink /></a>}
-        </div>
       ) : claimed ? (
         <Center icon={<LuCircleCheck />} tone="ok" title="Nyro claimed 🎉">
           <p className="text-sm text-white/60">It&apos;s in your wallet. Welcome, Explorer.</p>
@@ -136,16 +128,16 @@ export default function ClaimBox() {
       ) : tier === "gtd" ? (
         <TierClaim
           tag="GTD · GUARANTEED" tagClass="border-lime/60 text-lime"
-          title="You’re on the Explorer List." price="FREE"
-          sub="Your Nyro is reserved. Claim it, you only pay gas."
-          signing={signing} confirming={confirming} err={writeErr?.message} onClaim={doClaim} onReset={reset}
+          title="You’re in GTD." price="FREE"
+          sub="Your Explorer List spot is guaranteed. Claim it free, you only pay gas."
+          locked={locked} signing={signing} confirming={confirming} err={writeErr?.message} onClaim={doClaim} onReset={reset}
         />
       ) : tier === "fcfs" ? (
         <TierClaim
           tag="FCFS · WAITLIST" tagClass="border-[#ff8a3d]/60 text-[#ff8a3d]"
-          title="You’re on the waitlist."
+          title="You’re in FCFS."
           sub="First come, first served while supply lasts. Your wallet shows the exact amount when you claim."
-          signing={signing} confirming={confirming} err={writeErr?.message} onClaim={doClaim} onReset={reset}
+          locked={locked} signing={signing} confirming={confirming} err={writeErr?.message} onClaim={doClaim} onReset={reset}
         />
       ) : (
         <Center icon={<LuTriangleAlert />} tone="warn" title="Not on the list">
@@ -157,9 +149,9 @@ export default function ClaimBox() {
   );
 }
 
-function TierClaim({ tag, tagClass, title, price, sub, signing, confirming, err, onClaim, onReset }: {
+function TierClaim({ tag, tagClass, title, price, sub, locked, signing, confirming, err, onClaim, onReset }: {
   tag: string; tagClass: string; title: string; price?: string; sub: string;
-  signing: boolean; confirming: boolean; err?: string; onClaim: () => void; onReset: () => void;
+  locked?: boolean; signing: boolean; confirming: boolean; err?: string; onClaim: () => void; onReset: () => void;
 }) {
   const busy = signing || confirming;
   return (
@@ -180,9 +172,17 @@ function TierClaim({ tag, tagClass, title, price, sub, signing, confirming, err,
           <span className="font-display text-xl text-lime">{price}</span>
         </div>
       )}
-      <button className={`${btnHot} mt-4`} disabled={busy} onClick={onClaim}>
-        {signing ? <><LuLoader className="animate-spin" /> CONFIRM IN WALLET…</> : confirming ? <><LuLoader className="animate-spin" /> MINTING…</> : <>CLAIM YOUR NYRO</>}
+      <button className={`${btnHot} mt-4`} disabled={busy || locked} onClick={onClaim}>
+        {locked ? <><LuLock className="text-base" /> CLAIM OPENS AT MINT</>
+          : signing ? <><LuLoader className="animate-spin" /> CONFIRM IN WALLET…</>
+          : confirming ? <><LuLoader className="animate-spin" /> MINTING…</>
+          : <>CLAIM YOUR NYRO</>}
       </button>
+      {locked && (
+        <div className="mt-4 flex justify-center">
+          <Countdown />
+        </div>
+      )}
       {err && (
         <p className="mt-3 rounded-lg border border-magenta/40 bg-magenta/[.08] px-3 py-2 font-mono text-[11px] text-magenta">
           {/user rejected|denied/i.test(err) ? "You cancelled the transaction." : err.slice(0, 160)}
